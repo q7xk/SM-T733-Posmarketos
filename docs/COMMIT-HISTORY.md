@@ -55,3 +55,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 51. Sources and attribution
 52. This is a new port, not official postmarketOS support. It is based on the
 53. out-of-tree work of Daniel Ha (`DH0516`) and the mainline SM7325 community:
+54. Port packages: <https://gitlab.nura.eco/DH0516/pmaports> branch
