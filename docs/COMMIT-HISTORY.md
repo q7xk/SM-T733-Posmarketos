@@ -145,3 +145,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 141. `super` | 8,325,693,440 | ~7.75 GiB | dynamic system/vendor/product/odm |
 142. `userdata` | remainder | — | Android data; proposed pmOS rootfs |
 143. `metadata`, `misc`, `persist`, `efs`, `modem` | device-specific | — | not touched by this port |
+144. The pmOS installer creates a nested **msdos** table inside `userdata`:
