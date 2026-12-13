@@ -39,3 +39,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 35. The build produces `build/out/pmos-samsung-gts7fewifi.zip`,
 36. `build/out/pmos-samsung-gts7fewifi-twrp.zip` and
 37. `build/out/odin/samsung-gts7fewifi-odin.tar`.
+38. The one thing you must understand
