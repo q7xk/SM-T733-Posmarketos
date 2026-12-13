@@ -198,3 +198,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 194. stock installer returns non-zero, but it cannot roll back a repartitioned
 195. `userdata`. The backup is for the boot chain, not user data.
 196. 8. **soc-qcom dependency.** The device package pulls the generic `soc-qcom`
+197. package, which includes modem helpers. This is harmless on a Wi-Fi-only
