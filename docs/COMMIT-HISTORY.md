@@ -15,3 +15,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 11. Bluetooth, audio, suspend and installation still require testing on hardware.
 12. See [docs/06-compatibility.md](docs/06-compatibility.md).
 13. What is in the box
+14. Path | Purpose |
