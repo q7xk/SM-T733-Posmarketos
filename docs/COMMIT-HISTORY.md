@@ -106,3 +106,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 102. The wiki page below documents a related 5.4.254 downstream port and its known
 103. <https://wiki.nura.eco/wiki/Samsung_Galaxy_Tab_S7_FE_Wi-Fi_(samsung-gts7fewifi)>
 104. Neither source is official postmarketOS support. This repository treats the
+105. `DH0516` packages as the starting point, not as proof that the device works.
