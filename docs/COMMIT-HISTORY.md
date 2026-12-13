@@ -104,3 +104,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 100. It contains `device-samsung-gts7fewifi`, `linux-samsung-gts7fewifi` (mainline
 101. 7.2.2) and `firmware-samsung-gts7fewifi`.
 102. The wiki page below documents a related 5.4.254 downstream port and its known
+103. <https://wiki.nura.eco/wiki/Samsung_Galaxy_Tab_S7_FE_Wi-Fi_(samsung-gts7fewifi)>
