@@ -194,3 +194,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 190. installations usually already have this; a stock device does not.
 191. 6. **Download Mode tools.** Heimdall support for SM7325 is unproven; Odin4 is
 192. the documented path. Neither is bundled here.
+193. 7. **Installer rollback.** The wrapper restores `boot`/`vendor_boot` if the
