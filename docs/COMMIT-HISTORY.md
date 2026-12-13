@@ -84,3 +84,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 80. CPU | 4× Cortex-A78 + 4× Cortex-A55 | SM7325 platform |
 81. GPU | Adreno 642L | SM7325 platform |
 82. Display | 12.4" TFT, 2560×1600 | LineageOS/TWRP device tree, DTS panel node |
+83. Panel/touch | Samsung `gts7fe-ft8203` panel; FocalTech FT8203 touch | `add-gts7fewifi-dts.patch`, stock dump firmware |
