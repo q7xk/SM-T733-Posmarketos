@@ -13,7 +13,7 @@ This document tracks the hardware and system tests performed on the **Samsung Ga
 
 | Component | Status | Notes |
 |---|---|---|
-| Display | 🟡 Partially working | KWin errors occur. |
+| Display | 🟡 Partially working | KWin errors occur. White Screen Errors occur |
 | Touchscreen | ✅ Working | |
 | Wi-Fi | ⬜ Not tested | |
 | Bluetooth | ⬜ Not tested | |
