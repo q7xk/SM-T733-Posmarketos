@@ -129,3 +129,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 125. the **stock Samsung DTB** (`sboot-vendor-boot.dtb`), used by the bootloader
 126. and by the kernel's `pmos_reserve_from_bl()` reserved-memory handoff. This
 127. is intentional, not a packaging mistake.
+128. 4. Samsung devices do not expose fastboot. Flashing is done in Download Mode
