@@ -169,3 +169,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 165. 7. Source provenance (pinned)
 166. Source | Pin | Verified |
 167. Kernel tarball | `v7.2.2-sc7280`, SHA-512 `17fde188…80769b` | downloaded, hash matches |
+168. 18 kernel patches | SHA-512 in `packaging/linux-…/APKBUILD` | all apply with `patch -p1` |
