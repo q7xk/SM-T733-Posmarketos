@@ -17,3 +17,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 13. What is in the box
 14. Path | Purpose |
 15. `packaging/device-samsung-gts7fewifi/` | pmaports device package (deviceinfo, cmdline, Phosh config) |
+16. `packaging/linux-samsung-gts7fewifi/` | Mainline Linux 7.2.2 kernel package + 18 patches + DTS |
