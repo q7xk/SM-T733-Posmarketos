@@ -20,3 +20,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 16. `packaging/linux-samsung-gts7fewifi/` | Mainline Linux 7.2.2 kernel package + 18 patches + DTS |
 17. `packaging/firmware-samsung-gts7fewifi/` | WPSS, ADSP and FT8203 touch firmware from the stock dump |
 18. `scripts/` | Host check, pinned pmbootstrap/pmaports setup, build, Odin tar, TWRP ZIP wrapper, source verification |
+19. `installer/twrp/` | Guarded TWRP sideload wrapper |
