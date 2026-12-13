@@ -20,7 +20,7 @@ This document tracks the hardware and system tests performed on the **Samsung Ga
 | Audio (speakers) | ⬜ Not tested | |
 | Audio (microphone) | ⬜ Not tested | |
 | USB-C | ✅ Working | |
-| Charging | ⬜ Not tested | |
+| Charging | ✅ Working | |
 | Power management | ✅ Working | |
 | Storage | ✅ Working | |
 | Front camera | ⬜ Not tested | |
@@ -32,10 +32,10 @@ This document tracks the hardware and system tests performed on the **Samsung Ga
 
 | Test | Status | Notes |
 |---|---|---|
-| Cold boot | ⬜ Not tested | |
+| Cold boot | ✅ Working | |
 | Reboot | ✅ Working | |
 | Shutdown | ✅ Working | |
-| Recovery | ⬜ Not tested | |
+| Recovery | ✅ Working | |
 | Kernel stability | ⬜ Not tested | |
 | RAM usage | ⬜ Not tested | |
 | Swap | ⬜ Not tested | |
@@ -48,7 +48,7 @@ This document tracks the hardware and system tests performed on the **Samsung Ga
 
 | Test | Status | Notes |
 |---|---|---|
-| Boot time | ⬜ Not tested | |
+| Boot time | ✅ Working |9.76 Seconds |
 | CPU performance | ⬜ Not tested | |
 | GPU performance | ⬜ Not tested | |
 | Storage read/write speed | ⬜ Not tested | |
