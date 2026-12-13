@@ -57,3 +57,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 53. out-of-tree work of Daniel Ha (`DH0516`) and the mainline SM7325 community:
 54. Port packages: <https://gitlab.nura.eco/DH0516/pmaports> branch
 55. `add-samsung-gts7fewifi-mainline`
+56. Kernel: <https://github.com/sc7280-mainline/linux> tag `v7.2.2-sc7280`
