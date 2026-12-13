@@ -110,3 +110,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 106. Note: on 2026-12-12 `gitlab.postmarketos.org` redirected to
 107. `gitlab.nura.eco`; the package and wiki naming still uses postmarketOS.
 108. 3. Boot chain
+109. The device uses **Android GKI boot header version 3** (verified in the TWRP
