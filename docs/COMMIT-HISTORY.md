@@ -101,3 +101,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 97. <https://gitlab.nura.eco/DH0516/pmaports> branch
 98. `add-samsung-gts7fewifi-mainline`, last commit
 99. `50c6db7a5d6ba4a4317f6550319418ff508df24b` (2026-10-04).
+100. It contains `device-samsung-gts7fewifi`, `linux-samsung-gts7fewifi` (mainline
