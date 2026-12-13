@@ -158,3 +158,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 154. audio, Wi-Fi and GPU work already exists, while the downstream path would
 155. require reconstructing Samsung's GKI module/vendor_boot pipeline. The
 156. downstream tree remains documented as a fallback in
+157. [docs/07-known-issues.md](07-known-issues.md).
