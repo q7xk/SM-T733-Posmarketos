@@ -35,3 +35,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 31. 6. Create the guarded TWRP sideload ZIP
 32. scripts/50-patch-recovery-zip.sh
 33. 7. Verify every source hash (and optionally rebuild DTBs)
+34. scripts/90-verify-sources.py --apply
