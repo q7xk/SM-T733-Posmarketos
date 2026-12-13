@@ -108,3 +108,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 104. Neither source is official postmarketOS support. This repository treats the
 105. `DH0516` packages as the starting point, not as proof that the device works.
 106. Note: on 2026-12-12 `gitlab.postmarketos.org` redirected to
+107. `gitlab.nura.eco`; the package and wiki naming still uses postmarketOS.
