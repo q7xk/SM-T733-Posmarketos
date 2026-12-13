@@ -174,3 +174,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 170. Stock vendor DTB | SHA-512 `b9e64e7a…e0e7b` | hash matches |
 171. Firmware dump | commit `165e766e…cd6f` | every file hash matches |
 172. ADSP/WPSS archive | commit `1ecfa9fe…94aa` | hash matches |
+173. pmbootstrap | `50ced16d…bbfd` (2026-12-02) | pinned by script |
