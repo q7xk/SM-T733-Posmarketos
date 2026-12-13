@@ -52,8 +52,9 @@ provide it, use `findfs PARTLABEL=boot` etc.
 ## 4. Download Mode
 
 1. Power off completely.
-2. Hold **Volume Down + Power** until the warning screen.
-3. Press **Volume Up** to enter Download Mode.
+2. Hold **Volume Up + Volume Down** while connecting the USB cable.
+3. Press **Volume Up** at the warning screen to enter Download Mode.
+   (The usual Volume Down + Power combo does not work on SM-T733.)
 4. Connect USB. On Linux, `lsusb` should show a Samsung device.
 5. Flash with Odin4:
 

@@ -101,8 +101,9 @@ Flashing vendor_boot.img (… bytes)
 Use this to update `boot` + `vendor_boot` after the rootfs exists, or to
 recover a boot-chain mismatch. It does **not** install the rootfs.
 
-1. Power off. Hold **Volume Down + Power** to enter Download Mode; confirm
-   with Volume Up.
+1. Power off completely. Hold **Volume Up + Volume Down** and connect the USB
+   cable to a PC. At the warning screen press **Volume Up** to enter Download
+   Mode (verified from the SM-T733 wiki; Volume Down + Power is wrong here).
 2. On the host:
 
 ```sh
