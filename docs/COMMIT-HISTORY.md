@@ -173,3 +173,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 169. Kernel config | SHA-512 `431f55bf…0902` | `olddefconfig` + `dtbs` succeeded |
 170. Stock vendor DTB | SHA-512 `b9e64e7a…e0e7b` | hash matches |
 171. Firmware dump | commit `165e766e…cd6f` | every file hash matches |
+172. ADSP/WPSS archive | commit `1ecfa9fe…94aa` | hash matches |
