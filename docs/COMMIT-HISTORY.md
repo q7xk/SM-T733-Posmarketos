@@ -114,3 +114,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 110. `BoardConfig.mk` and in the stock image sizes):
 111. S-Boot (Samsung bootloader, locked/unlocked)
 112. └─ boot.img         header v3: kernel Image, cmdline, no initramfs
+113. └─ vendor_boot.img  header v3: initramfs (vendor_ramdisk) + DTB + cmdline
