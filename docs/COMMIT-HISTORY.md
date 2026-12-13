@@ -13,3 +13,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 9. downloading them, checking their pinned SHA-512 hashes, applying every patch
 10. and compiling the DTBs on an x86_64 host. Boot, display, touch, Wi-Fi,
 11. Bluetooth, audio, suspend and installation still require testing on hardware.
+12. See [docs/06-compatibility.md](docs/06-compatibility.md).
