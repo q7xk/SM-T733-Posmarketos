@@ -79,3 +79,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 75. Item | Value | Evidence |
 76. Model | SM-T733 (Wi-Fi only) | Samsung product name / LineageOS device tree |
 77. Codename | `gts7fewifi` | kernel DTS, TWRP tree, pmaports branch |
+78. Android product | `gts7fewifixx` | stock dump / LineageOS tree |
