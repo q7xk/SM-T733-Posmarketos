@@ -69,3 +69,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 65. and [docs/08-recovery.md](docs/08-recovery.md) before flashing. Back up
 66. `boot`, `vendor_boot`, `dtbo`, `persist`, `efs` and your data first. Never
 67. flash a PIT, bootloader or stock firmware automatically.
+68. Phase 1 — Research and feasibility report
