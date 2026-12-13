@@ -187,3 +187,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 183. `FBIOBLANK`/DPMS event kills the panel until reboot. This repo disables
 184. automatic blank/dim/suspend through `powerdevilrc` and handles screen off
 185. with backlight brightness 0. See [docs/10-panel-and-keys.md](10-panel-and-keys.md).
+186. 3. **Power key.** Reported to share an input line with volume-down; may need a
