@@ -126,3 +126,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 122. was inspected and the 0.25.0 tarball SHA-512 matches the pmaports APKBUILD.
 123. 3. The mainline kernel **embeds its own DTB** into the kernel image via
 124. `gts7fewifi-builtin-dtb.patch` (`pmos_dtb.o`). The `vendor_boot.img` DTB is
+125. the **stock Samsung DTB** (`sboot-vendor-boot.dtb`), used by the bootloader
