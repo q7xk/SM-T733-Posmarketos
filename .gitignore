@@ -3,3 +3,4 @@ build/
 *.rej
 *.part
 __pycache__/
+backups/
