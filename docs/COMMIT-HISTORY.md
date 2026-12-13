@@ -67,3 +67,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 63. actually executed on this host.
 64. Read [docs/04-install-internal-storage.md](docs/04-install-internal-storage.md)
 65. and [docs/08-recovery.md](docs/08-recovery.md) before flashing. Back up
+66. `boot`, `vendor_boot`, `dtbo`, `persist`, `efs` and your data first. Never
