@@ -139,3 +139,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 135. Partition | Size (bytes) | Size | Role |
 136. : | ---: | --- |
 137. `boot` | 100,663,296 | 96 MiB | GKI v3 kernel |
+138. `vendor_boot` | 69,206,016 | 66 MiB | GKI v3 initramfs + DTB |
