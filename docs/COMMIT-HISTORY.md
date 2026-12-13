@@ -191,3 +191,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 187. userspace/input quirk.
 188. 4. **SDE shutdown panic.** Reported possible on shutdown; not addressed.
 189. 5. **AVB/vbmeta.** Custom boot requires a disabled/patched vbmeta. TWRP
+190. installations usually already have this; a stock device does not.
