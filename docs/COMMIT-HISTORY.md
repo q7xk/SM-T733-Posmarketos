@@ -168,3 +168,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 164. Non-destructive dual boot | **Not feasible** with the stock installer. Would need a custom rootfs location, bootloader support and a lot of testing. Not attempted. |
 165. 7. Source provenance (pinned)
 166. Source | Pin | Verified |
+167. Kernel tarball | `v7.2.2-sc7280`, SHA-512 `17fde188…80769b` | downloaded, hash matches |
