@@ -8,3 +8,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 4. Work in progress — not ready for daily use.** Nothing here has been
 5. flashed or tested on hardware. Do not install it unless you understand the
 6. risks and have a reliable recovery method.
+7. Hardware status: UNTESTED.** Nothing in this repository has been booted on
