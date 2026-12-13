@@ -66,3 +66,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 62. [docs/09-verification-log.md](docs/09-verification-log.md) for what was
 63. actually executed on this host.
 64. Read [docs/04-install-internal-storage.md](docs/04-install-internal-storage.md)
+65. and [docs/08-recovery.md](docs/08-recovery.md) before flashing. Back up
