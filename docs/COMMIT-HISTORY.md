@@ -32,3 +32,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 28. scripts/30-build.sh
 29. 5. Create a Download Mode tar (boot + vendor_boot only)
 30. scripts/40-make-odin-tar.sh
+31. 6. Create the guarded TWRP sideload ZIP
