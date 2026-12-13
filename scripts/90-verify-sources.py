@@ -63,6 +63,37 @@ def parse_sums(apkbuild: Path) -> list[tuple[str, str]]:
     return out
 
 
+def source_names(apkbuild: Path) -> list[str]:
+    """Local filenames from a literal multi-line source= block."""
+    text = apkbuild.read_text()
+    m = re.search(r'^source="\n(.*?)\n"', text, re.S | re.M)
+    if not m:
+        raise SystemExit(f"{apkbuild}: literal source block not found")
+    names = []
+    for line in m.group(1).splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        # Handle "filename::URL" and plain URLs.
+        entry = line.split("::", 1)[1] if "::" in line else line
+        names.append(entry.rsplit("/", 1)[-1])
+    return names
+
+
+def check_order(apkbuild: Path, sums: list[tuple[str, str]]) -> None:
+    """abuild pairs sources with checksums positionally, not by filename."""
+    # Some APKBUILDs use shell variables in source filenames (e.g. the kernel
+    # tarball). abuild resolves those at build time; compare the literal ones.
+    sources = [n for n in source_names(apkbuild) if "$" not in n]
+    checksums = [n for _, n in sums if "$" not in n]
+    if sources != checksums:
+        raise SystemExit(
+            f"{apkbuild}: source and sha512sums order differs\n"
+            f"  source:    {sources}\n"
+            f"  checksums: {checksums}"
+        )
+
+
 def fetch(url: str, dest: Path) -> None:
     dest.parent.mkdir(parents=True, exist_ok=True)
     if dest.exists():
@@ -82,7 +113,9 @@ def check(digest: str, path: Path) -> bool:
 
 def verify_kernel() -> list[tuple[str, str]]:
     print("== kernel package ==")
-    sums = parse_sums(KERNEL_DIR / "APKBUILD")
+    apkbuild = KERNEL_DIR / "APKBUILD"
+    sums = parse_sums(apkbuild)
+    check_order(apkbuild, sums)
     failures = 0
     for digest, name in sums:
         if name == KERNEL_TARBALL:
@@ -143,8 +176,11 @@ def verify_firmware() -> None:
 
 def verify_device() -> None:
     print("== device package ==")
+    apkbuild = DEV_DIR / "APKBUILD"
+    sums = parse_sums(apkbuild)
+    check_order(apkbuild, sums)
     failures = 0
-    for digest, name in parse_sums(DEV_DIR / "APKBUILD"):
+    for digest, name in sums:
         failures += not check(digest, DEV_DIR / name)
     if failures:
         raise SystemExit(f"{failures} device file(s) failed verification")
