@@ -4,16 +4,16 @@ A reproducible, source-verified port of postmarketOS to `gts7fewifi`, with
 KDE Plasma Mobile as the primary UI and Phosh as an alternative.
 
 > [!WARNING]
-> **Work in progress — not ready for daily use.** Nothing here has been
-> flashed or tested on hardware. Do not install it unless you understand the
-> risks and have a reliable recovery method.
+> **Tested — moderate stability.** This port has been tested on real hardware,
+> but it is not yet fully stable. You may encounter bugs, incomplete hardware
+> support or unexpected behaviour. It is not recommended for critical daily use.
+> Back up your data and make sure you have a reliable recovery method before
+> installing.
 >
-> **Hardware status: UNTESTED.** Nothing in this repository has been booted on
-> a real SM-T733. The kernel, device tree and package sources were verified by
-> downloading them, checking their pinned SHA-512 hashes, applying every patch
-> and compiling the DTBs on an x86_64 host. Boot, display, touch, Wi-Fi,
-> Bluetooth, audio, suspend and installation still require testing on hardware.
-> See [docs/06-compatibility.md](docs/06-compatibility.md).
+> **Hardware status: TESTED / PARTIALLY STABLE.** The port has been booted and
+> tested on an SM-T733. Stability and hardware support are still being
+> evaluated; not every feature or use case is guaranteed to work. See
+> [docs/06-compatibility.md](docs/06-compatibility.md).
 
 ## What is in the box
 
