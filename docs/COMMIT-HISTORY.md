@@ -156,3 +156,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 152. The mainline choice is a deliberate deviation from the original
 153. "downstream first" plan: a maintained mainline package with display, touch,
 154. audio, Wi-Fi and GPU work already exists, while the downstream path would
+155. require reconstructing Samsung's GKI module/vendor_boot pipeline. The
