@@ -182,3 +182,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 178. hashes. See `docs/09-verification-log.md`.
 179. 8. Risks and unresolved issues
 180. 1. **No hardware access.** Nothing has been booted. Display, touch, Wi-Fi,
+181. Bluetooth, audio, suspend and the installer are unverified.
