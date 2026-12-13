@@ -134,3 +134,22 @@ downstream workarounds. Implemented in `packaging/device-samsung-gts7fewifi/`:
 Checks run on the host: `python3 -m py_compile gts7fewifi-pon.py`,
 `sh -n` on the initd and post-install scripts, and all SHA-512 source hashes
 via `scripts/90-verify-sources.py`. Hardware behaviour remains **untested**.
+
+## 9. First hardware installation (2026-12-13)
+
+On a real SM-T733:
+
+* Entered Download Mode with Volume Up + Volume Down + USB (verified).
+* Flashed `recovery.img` from the verified TWRP 3.7.1 release with
+  `samloader flash -p RECOVERY recovery.img` (success).
+* Booted TWRP; ADB showed `recovery`, no longer `unauthorized`.
+* Backed up boot, vendor_boot, dtbo, persist, efs, modem, vbmeta and
+  `/sdcard` to the PC before installing.
+* Sideloaded `pmos-samsung-gts7fewifi-twrp.zip` through TWRP ADB Sideload.
+  Installer log ended with `Installation done.`
+* Verified the flashed partitions by reading them back from TWRP and
+  comparing against the images inside the ZIP:
+  * boot: sha256 `c8b10746e294ec1e64c2e1bf30dfebc298730d314d11db1bf25f5664b32014f6` — matches
+  * vendor_boot: sha256 `71462bc142a1e8e18e7be8216c449bcf0b84776905294045c0c5d5b44cff42e0` — matches
+
+Display, touch, Wi-Fi, audio and suspend still need testing after reboot.
