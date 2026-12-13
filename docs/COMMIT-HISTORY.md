@@ -179,3 +179,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 175. The stock dump host migrated from GitLab to cgit; the original
 176. `/-/raw/<commit>/<path>` URLs in the upstream APKBUILD now return 404. This
 177. port uses the working `plain/<path>?id=<commit>` form and re-verified all
+178. hashes. See `docs/09-verification-log.md`.
