@@ -119,6 +119,14 @@ for base in /external_sd /sdcard1 /usb_otg /usb-otg /mnt/usb_otg; do
 		break
 	fi
 done
+if [ -z "$BACKUP_BASE" ] && [ -f /sdcard/pmos-allow-internal-backup ] && \
+	[ "$(cat /sdcard/pmos-allow-internal-backup 2>/dev/null)" = "PC-BACKUP-VERIFIED" ]; then
+	# Explicit override after the operator has copied /sdcard and the boot
+	# chain to a PC. The internal copy will be destroyed by the installer, so
+	# it is only a last-resort rollback, not the real backup.
+	BACKUP_BASE=/sdcard
+	ui_print "WARNING: using internal storage for backup (PC backup verified)"
+fi
 [ -n "$BACKUP_BASE" ] || die "No writable external storage. Mount a microSD card in TWRP (Mount -> Micro SD card) and retry. Backups must not go to /sdcard: it lives in userdata and will be destroyed."
 
 free_kb=$(df -k "$BACKUP_BASE" | awk 'NR==2 {print $4}')

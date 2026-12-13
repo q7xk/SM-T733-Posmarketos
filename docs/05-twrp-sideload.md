@@ -88,9 +88,11 @@ adb sideload build/out/pmos-samsung-gts7fewifi-twrp.zip
   any exposed block device, but this is not guaranteed by TWRP's UI. The
   wrapper uses `/dev/block/by-name/vendor_boot` and falls back to
   `findfs PARTLABEL=vendor_boot`.
-* **External storage required.** If TWRP cannot mount a microSD card
-  (`/external_sd`, `/sdcard1`) or USB OTG, the wrapper aborts. Internal
-  `/sdcard` is never used for backups.
+* **External storage required by default.** If TWRP cannot mount a microSD
+  card or USB OTG, the wrapper aborts. If `/sdcard` and the boot chain have
+  already been copied to a PC, place a file `/sdcard/pmos-allow-internal-backup`
+  containing exactly `PC-BACKUP-VERIFIED` to permit an internal last-resort
+  backup. The real backup remains the one on the PC.
 * **AVB.** A patched/disabled vbmeta is assumed (normal for a TWRP device).
 * **No signature.** The ZIP is not signed; TWRP must have signature
   verification disabled.
