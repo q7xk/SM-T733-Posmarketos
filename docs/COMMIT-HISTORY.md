@@ -181,3 +181,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 177. port uses the working `plain/<path>?id=<commit>` form and re-verified all
 178. hashes. See `docs/09-verification-log.md`.
 179. 8. Risks and unresolved issues
+180. 1. **No hardware access.** Nothing has been booted. Display, touch, Wi-Fi,
