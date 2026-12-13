@@ -19,6 +19,7 @@ for pkg in device-samsung-gts7fewifi linux-samsung-gts7fewifi firmware-samsung-g
 	rm -rf "$dest"
 	mkdir -p "$dest"
 	cp -a "$ROOT/packaging/$pkg/." "$dest/"
+	rm -rf "$dest/__pycache__"
 done
 
 # Package file hashes are checked separately by scripts/90-verify-sources.sh.
