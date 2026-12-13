@@ -91,3 +91,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 87. Storage | 64 / 128 / 256 GB UFS 2.2 + microSD | device specification |
 88. Battery | 10,090 mAh | device specification |
 89. Shipped Android | 11 → 14 | Samsung firmware history |
+90. The exact panel model string is not asserted here beyond the compatible
