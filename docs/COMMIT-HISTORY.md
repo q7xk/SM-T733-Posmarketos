@@ -161,3 +161,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 157. [docs/07-known-issues.md](07-known-issues.md).
 158. 6. Sideload / installer feasibility
 159. Path | Verdict |
+160. `pmbootstrap install --android-recovery-zip` | Works as designed: builds a TWRP ZIP with a chroot installer. It only flashes `boot.img` and repartitions `userdata`. |
