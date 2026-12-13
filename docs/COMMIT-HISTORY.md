@@ -12,3 +12,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 8. a real SM-T733. The kernel, device tree and package sources were verified by
 9. downloading them, checking their pinned SHA-512 hashes, applying every patch
 10. and compiling the DTBs on an x86_64 host. Boot, display, touch, Wi-Fi,
+11. Bluetooth, audio, suspend and installation still require testing on hardware.
