@@ -165,3 +165,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 161. Stock ZIP on this device | **Insufficient**: no `vendor_boot.img` flash, so header v3 cannot boot. |
 162. Guarded TWRP ZIP (`scripts/50-patch-recovery-zip.sh`) | Implemented. Adds model check, confirmation file, backups, `vendor_boot` flash and rollback. **Untested on hardware.** |
 163. Odin tar (`scripts/40-make-odin-tar.sh`) | Implemented. Contains `boot.img` + `vendor_boot.img` only. **Untested on hardware.** |
+164. Non-destructive dual boot | **Not feasible** with the stock installer. Would need a custom rootfs location, bootloader support and a lot of testing. Not attempted. |
