@@ -21,3 +21,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 17. `packaging/firmware-samsung-gts7fewifi/` | WPSS, ADSP and FT8203 touch firmware from the stock dump |
 18. `scripts/` | Host check, pinned pmbootstrap/pmaports setup, build, Odin tar, TWRP ZIP wrapper, source verification |
 19. `installer/twrp/` | Guarded TWRP sideload wrapper |
+20. `docs/` | Research, boot chain, build, install, recovery, compatibility, known issues |
