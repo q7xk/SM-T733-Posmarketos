@@ -118,3 +118,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 114. └─ dtbo.img         board overlays (not modified by this port)
 115. └─ vbmeta.img       AVB metadata (must be disabled for custom boot)
 116. Consequences:
+117. 1. **Both `boot.img` and `vendor_boot.img` must be flashed.** Flashing only
