@@ -51,3 +51,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 47. creates an Odin tar with both images.
 48. The stock recovery installer repartitions `userdata` and **destroys Android
 49. userdata**. There is no tested non-destructive dual-boot layout for this
+50. device. The wrapper refuses to run without a confirmation file.
