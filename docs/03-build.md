@@ -6,6 +6,8 @@
   40 GiB free disk.
 * `git`, `curl`, `python3` (>= 3.10), `make`, `gcc`, `bc`, `bison`, `flex`,
   `dtc`, `openssl`, `zstd`, `unzip`, `zip`, `clang`, `lld`.
+* pmbootstrap ayrıca `kpartx`, `losetup`, `ps`, `tar`, `chroot` ve `sh` ister.
+  Arch/CachyOS'ta `kpartx` için: `sudo pacman -S multipath-tools`.
 * `sudo` for pmbootstrap's chroots and loop mounts.
 * An aarch64 cross toolchain is **not** required on the host; pmbootstrap uses
   its own native chroot and LLVM (the kernel package uses `LLVM=1`).

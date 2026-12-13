@@ -18,7 +18,7 @@ say "  distro:   $(. /etc/os-release 2>/dev/null && echo "$PRETTY_NAME" || echo 
 [ "$(uname -m)" = "x86_64" ] || miss "x86_64 host required for the fastest pmbootstrap chroots"
 
 say "== Required tools =="
-for t in git curl tar sha512sum python3 make gcc bc bison flex dtc openssl zstd unzip; do
+for t in git curl tar sha512sum python3 make gcc bison flex dtc openssl zstd unzip kpartx losetup ps chroot sh; do
 	if command -v "$t" >/dev/null 2>&1; then
 		ok "$t"
 	else
@@ -27,6 +27,7 @@ for t in git curl tar sha512sum python3 make gcc bc bison flex dtc openssl zstd 
 done
 command -v clang >/dev/null 2>&1 && ok "clang ($(clang --version | head -n1))" || miss "clang"
 command -v ld.lld >/dev/null 2>&1 && ok "ld.lld" || miss "ld.lld"
+command -v bc >/dev/null 2>&1 || note "bc not on host (only needed for host-side kernel builds; the chroot installs it)"
 
 say "== pmbootstrap =="
 if command -v pmbootstrap >/dev/null 2>&1; then
@@ -54,6 +55,7 @@ say "  RAM: $(awk '/MemTotal/ {printf "%.1f GiB", $2/1024/1024}' /proc/meminfo)"
 say ""
 if [ "$fail" -ne 0 ]; then
 	say "Result: $fail required item(s) missing. Install them with your distro package manager."
+	say "  kpartx: Arch/CachyOS -> sudo pacman -S multipath-tools"
 	exit 1
 fi
 say "Result: host looks usable. $warn warning(s)."
