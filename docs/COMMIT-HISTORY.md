@@ -36,3 +36,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 32. scripts/50-patch-recovery-zip.sh
 33. 7. Verify every source hash (and optionally rebuild DTBs)
 34. scripts/90-verify-sources.py --apply
+35. The build produces `build/out/pmos-samsung-gts7fewifi.zip`,
