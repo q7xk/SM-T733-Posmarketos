@@ -49,3 +49,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 45. builds both images with `boot-deploy` (header v3 is supported there),
 46. flashes both in the guarded TWRP ZIP,
 47. creates an Odin tar with both images.
+48. The stock recovery installer repartitions `userdata` and **destroys Android
