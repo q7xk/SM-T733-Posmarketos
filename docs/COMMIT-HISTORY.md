@@ -160,3 +160,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 156. downstream tree remains documented as a fallback in
 157. [docs/07-known-issues.md](07-known-issues.md).
 158. 6. Sideload / installer feasibility
+159. Path | Verdict |
