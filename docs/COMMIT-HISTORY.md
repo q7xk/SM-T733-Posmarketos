@@ -77,3 +77,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 73. claims** and **untested assumptions**.
 74. 1. Target hardware
 75. Item | Value | Evidence |
+76. Model | SM-T733 (Wi-Fi only) | Samsung product name / LineageOS device tree |
