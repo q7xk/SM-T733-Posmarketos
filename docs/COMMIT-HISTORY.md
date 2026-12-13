@@ -60,3 +60,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 56. Kernel: <https://github.com/sc7280-mainline/linux> tag `v7.2.2-sc7280`
 57. Wiki notes: <https://wiki.nura.eco/wiki/Samsung_Galaxy_Tab_S7_FE_Wi-Fi_(samsung-gts7fewifi)>
 58. Downstream fallback kernel: <https://github.com/Bush-cat/android_kernel_samsung_sm7325>
+59. branch `lineage-22.1-gts7fewifi`
