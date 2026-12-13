@@ -98,3 +98,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 94. There is **no** `device-samsung-gts7fewifi` or `linux-samsung-gts7fewifi` in
 95. the official pmaports tree at the pinned commit used by this repo. This is a
 96. There is a real, out-of-tree port by Daniel Ha (`DH0516`) on the project's
+97. <https://gitlab.nura.eco/DH0516/pmaports> branch
