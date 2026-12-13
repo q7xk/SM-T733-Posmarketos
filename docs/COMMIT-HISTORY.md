@@ -88,3 +88,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 84. Stylus | Wacom W9021 (S Pen) | DTS `wacom,w9021`, `gts7fewifi-w9021-pen.patch` |
 85. Audio | 2× Cirrus CS35L45 + SM5714 fuel gauge | DTS, kernel patches |
 86. RAM | 4 GB | device specification |
+87. Storage | 64 / 128 / 256 GB UFS 2.2 + microSD | device specification |
