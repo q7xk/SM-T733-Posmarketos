@@ -65,3 +65,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 61. See [docs/01-research.md](docs/01-research.md) for the evidence trail and
 62. [docs/09-verification-log.md](docs/09-verification-log.md) for what was
 63. actually executed on this host.
+64. Read [docs/04-install-internal-storage.md](docs/04-install-internal-storage.md)
