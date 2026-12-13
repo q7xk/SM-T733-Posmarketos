@@ -92,3 +92,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 88. Battery | 10,090 mAh | device specification |
 89. Shipped Android | 11 → 14 | Samsung firmware history |
 90. The exact panel model string is not asserted here beyond the compatible
+91. string used by the kernel (`samsung,gts7fe-ft8203`); the panel driver is a
