@@ -151,3 +151,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 147. 5. Kernel choice
 148. Candidate | Status |
 149. Downstream Samsung 5.4.254-qgki (`Bush-cat/android_kernel_samsung_sm7325`, branch `lineage-22.1-gts7fewifi`) | Real, verified tree. Requires Samsung's GKI module set, vendor_boot packing and a large out-of-tree patch stack. Not packaged here. |
+150. Mainline 7.2.2 (`sc7280-mainline/linux`, tag `v7.2.2-sc7280`) + 18 patches | Chosen. Real package exists; every patch applies cleanly; DTB compiles; full kernel build attempted. |
