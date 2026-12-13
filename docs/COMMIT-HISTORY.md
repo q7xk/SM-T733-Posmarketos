@@ -16,3 +16,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 12. See [docs/06-compatibility.md](docs/06-compatibility.md).
 13. What is in the box
 14. Path | Purpose |
+15. `packaging/device-samsung-gts7fewifi/` | pmaports device package (deviceinfo, cmdline, Phosh config) |
