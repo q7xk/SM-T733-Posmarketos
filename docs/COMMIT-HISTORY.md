@@ -138,3 +138,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 134. `recovery.fstab`:
 135. Partition | Size (bytes) | Size | Role |
 136. : | ---: | --- |
+137. `boot` | 100,663,296 | 96 MiB | GKI v3 kernel |
