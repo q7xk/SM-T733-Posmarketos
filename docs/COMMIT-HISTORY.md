@@ -29,3 +29,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 25. 3. Create build/pmaports with the three local packages
 26. scripts/20-prepare-pmaports.sh
 27. 4. Build rootfs + stock recovery ZIP (needs sudo for chroots)
+28. scripts/30-build.sh
