@@ -33,8 +33,8 @@ This document tracks the hardware and system tests performed on the **Samsung Ga
 | Test | Status | Notes |
 |---|---|---|
 | Cold boot | ⬜ Not tested | |
-| Reboot | ⬜ Not tested | |
-| Shutdown | ⬜ Not tested | |
+| Reboot | ✅ Working | |
+| Shutdown | ✅ Working | |
 | Recovery | ⬜ Not tested | |
 | Kernel stability | ⬜ Not tested | |
 | RAM usage | ⬜ Not tested | |
