@@ -6,3 +6,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 2. A reproducible, source-verified port of postmarketOS to `gts7fewifi`, with
 3. KDE Plasma Mobile as the primary UI and Phosh as an alternative.
 4. Work in progress — not ready for daily use.** Nothing here has been
+5. flashed or tested on hardware. Do not install it unless you understand the
