@@ -3,7 +3,7 @@ PMB := build/venv/bin/pmbootstrap
 APORTS := build/pmaports
 ZIP := build/out/pmos-samsung-gts7fewifi.zip
 
-.PHONY: all check setup pmaports build odin twrp verify clean
+.PHONY: all check setup pmaports seed-distfiles build odin twrp verify clean
 
 all: build odin twrp
 
@@ -18,6 +18,9 @@ setup:
 
 pmaports:
 	scripts/20-prepare-pmaports.sh
+
+seed-distfiles:
+	scripts/25-seed-distfiles.sh
 
 build: setup pmaports
 	scripts/30-build.sh
