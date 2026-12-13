@@ -24,3 +24,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 20. `docs/` | Research, boot chain, build, install, recovery, compatibility, known issues |
 21. 1. Check the host (read-only)
 22. scripts/00-check-host.sh
+23. 2. Install a pinned pmbootstrap in build/venv
