@@ -120,3 +120,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 116. Consequences:
 117. 1. **Both `boot.img` and `vendor_boot.img` must be flashed.** Flashing only
 118. `boot.img` leaves the stock initramfs in place and cannot boot pmOS.
+119. 2. `boot-deploy` (the tool behind `postmarketos-mkinitfs`) supports header v3
