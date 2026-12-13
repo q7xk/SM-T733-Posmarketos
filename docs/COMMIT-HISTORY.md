@@ -80,3 +80,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 76. Model | SM-T733 (Wi-Fi only) | Samsung product name / LineageOS device tree |
 77. Codename | `gts7fewifi` | kernel DTS, TWRP tree, pmaports branch |
 78. Android product | `gts7fewifixx` | stock dump / LineageOS tree |
+79. SoC | Qualcomm SM7325 (Snapdragon 778G 5G), "Yupik" | kernel DTS compatible `qcom,sm7325`, stock DTB |
