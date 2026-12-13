@@ -190,3 +190,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 186. 3. **Power key.** Reported to share an input line with volume-down; may need a
 187. userspace/input quirk.
 188. 4. **SDE shutdown panic.** Reported possible on shutdown; not addressed.
+189. 5. **AVB/vbmeta.** Custom boot requires a disabled/patched vbmeta. TWRP
