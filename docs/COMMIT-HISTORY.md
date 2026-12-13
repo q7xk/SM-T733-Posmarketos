@@ -9,3 +9,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 5. flashed or tested on hardware. Do not install it unless you understand the
 6. risks and have a reliable recovery method.
 7. Hardware status: UNTESTED.** Nothing in this repository has been booted on
+8. a real SM-T733. The kernel, device tree and package sources were verified by
