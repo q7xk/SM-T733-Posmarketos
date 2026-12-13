@@ -199,3 +199,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 195. `userdata`. The backup is for the boot chain, not user data.
 196. 8. **soc-qcom dependency.** The device package pulls the generic `soc-qcom`
 197. package, which includes modem helpers. This is harmless on a Wi-Fi-only
+198. tablet but adds packages.
