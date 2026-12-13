@@ -42,3 +42,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 38. The one thing you must understand
 39. This device uses **Android GKI boot header v3**. The kernel is in `boot.img`,
 40. but the initramfs and the device tree are in `vendor_boot.img`. Flashing only
+41. `boot.img` (what the stock postmarketOS recovery installer does) cannot boot.
