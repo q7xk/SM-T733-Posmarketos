@@ -74,3 +74,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 70. Device: Samsung Galaxy Tab S7 FE Wi-Fi, model SM-T733, codename `gts7fewifi`
 71. This report records what was verified, how it was verified, and what remains
 72. unproven. It deliberately separates **host-verified facts** from **upstream
+73. claims** and **untested assumptions**.
