@@ -1,0 +1,199 @@
+diff --git a/arch/arm64/kernel/Makefile b/arch/arm64/kernel/Makefile
+--- a/arch/arm64/kernel/Makefile
++++ b/arch/arm64/kernel/Makefile
+@@ -87,3 +87,6 @@
+ 
+ # for cleaning
+ subdir- += vdso vdso32
++
++obj-y					+= pmos_dtb.o
++$(obj)/pmos_dtb.o: arch/arm64/boot/dts/qcom/sm7325-samsung-gts7fewifi.dtb
+diff --git a/arch/arm64/kernel/setup.c b/arch/arm64/kernel/setup.c
+--- a/arch/arm64/kernel/setup.c
++++ b/arch/arm64/kernel/setup.c
+@@ -27,6 +27,8 @@
+ #include <linux/proc_fs.h>
+ #include <linux/memblock.h>
+ #include <linux/of_fdt.h>
++#include <linux/libfdt.h>
++#include <linux/sizes.h>
+ #include <linux/efi.h>
+ #include <linux/psci.h>
+ #include <linux/sched/task.h>
+@@ -167,20 +169,144 @@
+ 		pr_warn("Large number of MPIDR hash buckets detected\n");
+ }
+ 
++/* Keep secure firmware reservations from the bootloader tree. */
++static void __init pmos_reserve_from_bl(const void *bl_fdt)
++{
++	const char *args = NULL;
++	u64 floor = 0;
++	int mode = 1, cno;
++	phys_addr_t kstart = __pa_symbol(_text), kend = __pa_symbol(_end);
++	int rm, node, len, i, n = 0, skipped = 0;
++	const __be32 *reg;
++
++	if (!bl_fdt || fdt_check_header(bl_fdt))
++		return;
++
++	cno = fdt_path_offset(bl_fdt, "/chosen");
++	if (cno >= 0)
++		args = fdt_getprop(bl_fdt, cno, "bootargs", NULL);
++	if (args && strstr(args, "pmos_reserve=off"))
++		mode = 0;
++	else if (args && strstr(args, "pmos_reserve=high"))
++		floor = 0xa0000000ULL;
++	if (!mode) {
++		pr_info("pmOS: bootloader reservations disabled by cmdline\n");
++		return;
++	}
++
++	rm = fdt_path_offset(bl_fdt, "/reserved-memory");
++	if (rm < 0)
++		return;
++
++	fdt_for_each_subnode(node, bl_fdt, rm) {
++		reg = fdt_getprop(bl_fdt, node, "reg", &len);
++		if (!reg || len % 16)
++			continue;
++		for (i = 0; i + 4 <= len / 4; i += 4) {
++			u64 base = ((u64)be32_to_cpu(reg[i]) << 32) |
++				   be32_to_cpu(reg[i + 1]);
++			u64 size = ((u64)be32_to_cpu(reg[i + 2]) << 32) |
++				   be32_to_cpu(reg[i + 3]);
++
++			if (!size)
++				continue;
++			if (base < kend && kstart < base + size) {
++				skipped++;
++				continue;
++			}
++			if (!memblock_is_region_memory(base, size)) {
++				skipped++;
++				continue;
++			}
++			if (base < floor) {
++				skipped++;
++				continue;
++			}
++			memblock_reserve(base, size);
++			n++;
++		}
++	}
++	pr_info("pmOS: inherited %d bootloader reservations (%d skipped)\n",
++		n, skipped);
++}
++
++/* sboot needs the stock DTB; Linux uses this mainline DTB. */
++extern char __pmos_dtb_start[], __pmos_dtb_end[];
++/* initial_boot_params keeps this buffer live after init. */
++static u8 pmos_fdt_buf[SZ_512K] __aligned(8);
++
++static void * __init pmos_builtin_fdt(const void *bl_fdt)
++{
++	static const char * const graft[] = {
++		"bootargs", "linux,initrd-start", "linux,initrd-end",
++	};
++	size_t sz = (size_t)(__pmos_dtb_end - __pmos_dtb_start);
++	void *fdt = pmos_fdt_buf;
++	int cn, cb, mn, len, i;
++	const void *p;
++
++	if (sz < 64 || sz > sizeof(pmos_fdt_buf) / 2)
++		return NULL;
++
++	memcpy(fdt, __pmos_dtb_start, sz);
++	if (fdt_check_header(fdt))
++		return NULL;
++	if (fdt_open_into(fdt, fdt, sizeof(pmos_fdt_buf)))
++		return NULL;
++
++	cn = fdt_path_offset(fdt, "/chosen");
++	if (cn < 0)
++		cn = fdt_add_subnode(fdt, 0, "chosen");
++	if (cn < 0)
++		return NULL;
++
++	if (!bl_fdt || fdt_check_header(bl_fdt))
++		return fdt;
++
++	cb = fdt_path_offset(bl_fdt, "/chosen");
++	if (cb >= 0) {
++		for (i = 0; i < ARRAY_SIZE(graft); i++) {
++			p = fdt_getprop(bl_fdt, cb, graft[i], &len);
++			if (p && len > 0)
++				fdt_setprop(fdt, cn, graft[i], p, len);
++		}
++	}
++
++	cb = fdt_path_offset(bl_fdt, "/memory");
++	mn = fdt_path_offset(fdt, "/memory");
++	if (cb >= 0 && mn >= 0) {
++		p = fdt_getprop(bl_fdt, cb, "reg", &len);
++		if (p && len > 0)
++			fdt_setprop(fdt, mn, "reg", p, len);
++	}
++
++	fdt_pack(fdt);
++	return fdt;
++}
++
+ static void __init setup_machine_fdt(phys_addr_t dt_phys)
+ {
+ 	int size = 0;
+ 	void *dt_virt = fixmap_remap_fdt(dt_phys, &size, PAGE_KERNEL);
++	void *fdt = dt_virt;
++	phys_addr_t fdt_phys = dt_phys;
++	void *builtin;
+ 	const char *name;
+ 
+ 	if (dt_virt)
+ 		memblock_reserve(dt_phys, size);
+ 
++	builtin = pmos_builtin_fdt(dt_virt);
++	if (builtin) {
++		fdt = builtin;
++		fdt_phys = __pa_symbol(pmos_fdt_buf);
++	}
++
+ 	/*
+ 	 * dt_virt is a fixmap address, hence __pa(dt_virt) can't be used.
+ 	 * Pass dt_phys directly.
+ 	 */
+-	if (!early_init_dt_scan(dt_virt, dt_phys)) {
++	if (!early_init_dt_scan(fdt, fdt_phys)) {
+ 		pr_crit("\n"
+ 			"Error: invalid device tree blob: PA=%pa, VA=%px, size=%d bytes\n"
+ 			"The dtb must be 8-byte aligned and must not exceed 2 MB in size.\n"
+@@ -196,8 +322,15 @@
+ 			cpu_relax();
+ 	}
+ 
++	if (fdt != dt_virt)
++		pmos_reserve_from_bl(dt_virt);
++
+ 	/* Early fixups are done, map the FDT as read-only now */
+-	fixmap_remap_fdt(dt_phys, &size, PAGE_KERNEL_RO);
++	if (fdt == dt_virt) {
++		fixmap_remap_fdt(dt_phys, &size, PAGE_KERNEL_RO);
++	} else {
++		pr_info("pmOS: running on the built-in device tree\n");
++	}
+ 
+ 	name = of_flat_dt_get_machine_name();
+ 	if (!name)
+diff --git a/arch/arm64/kernel/pmos_dtb.S b/arch/arm64/kernel/pmos_dtb.S
+new file mode 100644
+index 0000000..a4930c6
+--- /dev/null
++++ b/arch/arm64/kernel/pmos_dtb.S
+@@ -0,0 +1,8 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++	.section .init.rodata, "a"
++	.align 3
++	.globl __pmos_dtb_start
++__pmos_dtb_start:
++	.incbin "arch/arm64/boot/dts/qcom/sm7325-samsung-gts7fewifi.dtb"
++	.globl __pmos_dtb_end
++__pmos_dtb_end:

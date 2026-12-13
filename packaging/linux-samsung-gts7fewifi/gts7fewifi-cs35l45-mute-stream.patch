@@ -1,0 +1,107 @@
+From: dh <kood7567@gmail.com>
+Subject: ASoC: cs35l45: mute the amp and bypass boost on power down
+
+Mute PCM before stopping ASP. Disable the amplifier and bypass boost
+during power down and hibernate to prevent speaker pops.
+
+Signed-off-by: dh <kood7567@gmail.com>
+---
+diff --git a/sound/soc/codecs/cs35l45.c b/sound/soc/codecs/cs35l45.c
+index 9a01213ce..bb69d12a8 100644
+--- a/sound/soc/codecs/cs35l45.c
++++ b/sound/soc/codecs/cs35l45.c
+@@ -95,12 +95,28 @@ static int cs35l45_global_en_ev(struct snd_soc_dapm_widget *w,
+ 
+ 	switch (event) {
+ 	case SND_SOC_DAPM_POST_PMU:
++		if (cs35l45->amplifier_mode == AMP_MODE_SPK) {
++			regmap_update_bits(cs35l45->regmap, CS35L45_BLOCK_ENABLES,
++					   CS35L45_BST_EN_MASK,
++					   CS35L45_BST_ENABLE << CS35L45_BST_EN_SHIFT);
++			regmap_set_bits(cs35l45->regmap, CS35L45_BLOCK_ENABLES,
++					CS35L45_AMP_EN_MASK);
++		}
++
+ 		regmap_write(cs35l45->regmap, CS35L45_GLOBAL_ENABLES,
+ 			     CS35L45_GLOBAL_EN_MASK);
+ 
+ 		usleep_range(CS35L45_POST_GLOBAL_EN_US, CS35L45_POST_GLOBAL_EN_US + 100);
+ 		break;
+ 	case SND_SOC_DAPM_PRE_PMD:
++		if (cs35l45->amplifier_mode == AMP_MODE_SPK) {
++			regmap_clear_bits(cs35l45->regmap, CS35L45_BLOCK_ENABLES,
++					  CS35L45_AMP_EN_MASK);
++			regmap_update_bits(cs35l45->regmap, CS35L45_BLOCK_ENABLES,
++					   CS35L45_BST_EN_MASK,
++					   CS35L45_BST_DISABLE_FET_ON << CS35L45_BST_EN_SHIFT);
++		}
++
+ 		usleep_range(CS35L45_PRE_GLOBAL_DIS_US, CS35L45_PRE_GLOBAL_DIS_US + 100);
+ 
+ 		regmap_write(cs35l45->regmap, CS35L45_GLOBAL_ENABLES, 0);
+@@ -828,9 +844,18 @@ static int cs35l45_mute_stream(struct snd_soc_dai *dai, int mute, int stream)
+ 	struct cs35l45_private *cs35l45 = snd_soc_component_get_drvdata(dai->component);
+ 	unsigned int global_fs, val, hpf_tune;
+ 
+-	if (mute)
++	if (stream != SNDRV_PCM_STREAM_PLAYBACK)
+ 		return 0;
+ 
++	if (mute) {
++		regmap_read(cs35l45->regmap, CS35L45_AMP_PCM_CONTROL, &val);
++		cs35l45->pcm_vol = val & CS35L45_AMP_VOL_PCM_MASK;
++		regmap_update_bits(cs35l45->regmap, CS35L45_AMP_PCM_CONTROL,
++				   CS35L45_AMP_VOL_PCM_MASK,
++				   CS35L45_AMP_VOL_PCM_MUTE);
++		return 0;
++	}
++
+ 	regmap_read(cs35l45->regmap, CS35L45_GLOBAL_SAMPLE_RATE, &global_fs);
+ 	global_fs = (global_fs & CS35L45_GLOBAL_FS_MASK) >> CS35L45_GLOBAL_FS_SHIFT;
+ 	switch (global_fs) {
+@@ -860,6 +885,11 @@ static int cs35l45_mute_stream(struct snd_soc_dai *dai, int mute, int stream)
+ 				       ARRAY_SIZE(hpf_override_seq));
+ 	}
+ 
++	regmap_read(cs35l45->regmap, CS35L45_AMP_PCM_CONTROL, &val);
++	if ((val & CS35L45_AMP_VOL_PCM_MASK) == CS35L45_AMP_VOL_PCM_MUTE)
++		regmap_update_bits(cs35l45->regmap, CS35L45_AMP_PCM_CONTROL,
++				   CS35L45_AMP_VOL_PCM_MASK, cs35l45->pcm_vol);
++
+ 	return 0;
+ }
+ 
+@@ -955,6 +985,11 @@ static int cs35l45_enter_hibernate(struct cs35l45_private *cs35l45)
+ 
+ 	cs35l45_setup_hibernate(cs35l45);
+ 
++	regmap_clear_bits(cs35l45->regmap, CS35L45_BLOCK_ENABLES, CS35L45_AMP_EN_MASK);
++	regmap_update_bits(cs35l45->regmap, CS35L45_BLOCK_ENABLES,
++			   CS35L45_BST_EN_MASK,
++			   CS35L45_BST_DISABLE_FET_ON << CS35L45_BST_EN_SHIFT);
++
+ 	regmap_set_bits(cs35l45->regmap, CS35L45_IRQ1_MASK_2, CS35L45_DSP_VIRT2_MBOX_MASK);
+ 
+ 	// Don't wait for ACK since bus activity would wake the device
+diff --git a/sound/soc/codecs/cs35l45.h b/sound/soc/codecs/cs35l45.h
+index 7a790d2ac..10e93b9fb 100644
+--- a/sound/soc/codecs/cs35l45.h
++++ b/sound/soc/codecs/cs35l45.h
+@@ -286,6 +286,9 @@
+ /* AMP_PCM_CONTROL */
+ #define CS35L45_AMP_VOL_PCM_SHIFT		0
+ #define CS35L45_AMP_VOL_PCM_WIDTH		11
++/* Digital PCM Volume uses bits 10:1; -409 maps to 0x4ce. */
++#define CS35L45_AMP_VOL_PCM_MASK		GENMASK(10, 1)
++#define CS35L45_AMP_VOL_PCM_MUTE		0x4ce
+ 
+ /* AMP_PCM_HPF_TST */
+ #define CS35l45_HPF_DEFAULT			0x00000000
+@@ -498,6 +501,7 @@ struct cs35l45_private {
+ 	int amplifier_mode;
+ 	int irq_invert;
+ 	int irq;
++	unsigned int pcm_vol;
+ 	unsigned int i2c_addr;
+ 	enum control_bus_type bus_type;
+ 	struct regmap_irq_chip_data *irq_data;

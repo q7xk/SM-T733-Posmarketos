@@ -1,0 +1,126 @@
+# Based on the out-of-tree port by Daniel Ha <kood7567@gmail.com>
+# (gitlab.nura.eco/DH0516/pmaports, branch add-samsung-gts7fewifi-mainline).
+# The only functional change here is the added bc makedepend, which is
+# required by kernel/time/timeconst.bc and was missing from the original
+# package (verified by a local build attempt).
+maintainer="Daniel Ha <kood7567@gmail.com>"
+_flavor="samsung-gts7fewifi"
+pkgname=linux-$_flavor
+pkgver=7.2.2
+pkgrel=10
+pkgdesc="Mainline kernel for Samsung Galaxy Tab S7 FE Wi-Fi"
+arch="aarch64"
+_carch="arm64"
+url="https://github.com/sc7280-mainline/linux"
+license="GPL-2.0-only"
+options="!strip !check !tracedeps
+	pmb:cross-native
+	pmb:kconfigcheck-community
+	pmb:kconfigcheck-uefi
+	pmb:kconfigcheck-virt
+	"
+makedepends="
+	bc
+	bison
+	clang
+	elfutils-dev
+	findutils
+	flex
+	installkernel
+	linux-headers
+	lld
+	llvm
+	openssl-dev
+	pahole
+	perl
+	python3
+	zstd
+"
+
+_repo="linux"
+_config="config-$_flavor.$arch"
+_tag="v$pkgver-sc7280"
+
+source="
+	https://github.com/sc7280-mainline/$_repo/archive/refs/tags/$_tag/$_repo-$_tag.tar.gz
+	linux7.0-resolve_btfids-preserve-tag-and-parameter-names-when.patch
+	msm-gpu-devfreq-hysteresis.patch
+	add-gts7fewifi-dts.patch
+	gts7fewifi-sd-slot-quirks.patch
+	gts7fewifi-builtin-dtb.patch
+	gts7fewifi-panel-ft8203.patch
+	gts7fewifi-touch-ft8203.patch
+	drm-msm-dsi-dsc-slice-per-pkt.patch
+	gts7fewifi-dsi-fifo-empty-is-not-an-error.patch
+	gts7fewifi-dpu-dsc-width-round-up.patch
+	gts7fewifi-dsi-clear-errors-before-arming.patch
+	gts7fewifi-dsi-pclk-divider-parent.patch
+	gts7fewifi-battery-sm5714.patch
+	gts7fewifi-sndcard-quat-tdm.patch
+	gts7fewifi-q6afe-tdm-frame-shape.patch
+	gts7fewifi-cs35l45-rx-slot.patch
+	gts7fewifi-cs35l45-mute-stream.patch
+	gts7fewifi-w9021-pen.patch
+	sboot-vendor-boot.dtb
+	$_config
+"
+builddir="$srcdir/$_repo-$pkgver-sc7280"
+
+prepare() {
+	default_prepare
+	cp "$srcdir/config-$_flavor.$arch" .config
+}
+
+build() {
+	unset LDFLAGS
+	make ARCH="$_carch" LLVM=1 dtbs
+	make ARCH="$_carch" LLVM=1 \
+		KBUILD_BUILD_VERSION="$((pkgrel + 1 ))-$_flavor"
+}
+
+package() {
+	install -Dm644 "$builddir/arch/$_carch/boot/vmlinuz.efi" \
+		"$pkgdir/boot/linux.efi"
+
+	install -Dm644 "$builddir/arch/$_carch/boot/Image" \
+		"$pkgdir/boot/vmlinuz"
+
+	make modules_install dtbs_install \
+		ARCH="$_carch" \
+		LLVM=1 \
+		INSTALL_PATH="$pkgdir"/boot/ \
+		INSTALL_MOD_PATH="$pkgdir"/usr \
+		INSTALL_MOD_STRIP=1 \
+		INSTALL_DTBS_PATH="$pkgdir"/boot/dtbs
+	rm -f "$pkgdir"/lib/modules/*/build "$pkgdir"/lib/modules/*/source
+
+	install -Dm644 "$srcdir/sboot-vendor-boot.dtb" \
+		"$pkgdir"/boot/dtbs/qcom/sm7325-samsung-gts7fewifi.dtb
+
+	install -D "$builddir"/include/config/kernel.release \
+		"$pkgdir"/usr/share/kernel/$_flavor/kernel.release
+}
+
+sha512sums="
+17fde188f587e72feda664da72046458bb38f892785c9fe0b9ffd410d161b6620d28da0afbf38705078539c2d34fbd9aa3556d8de61aafdbe30ccd62bd80769b  linux-v7.2.2-sc7280.tar.gz
+4e705e038a91466a86fc5317b0028c2220aa1e7a4807e5d86db2f9ac815a927c59666a8f21ed50c4632147d3ce183d8042378a76f95341dbcd3db1047faf39e3  linux7.0-resolve_btfids-preserve-tag-and-parameter-names-when.patch
+2ac5a28381407afc106a01c06f85322a961514ebf5579f02696962a11bf6916e7f871d4b971005f8cad1cfaace3711982ee80cad3614c5adbd5e579d63da4069  msm-gpu-devfreq-hysteresis.patch
+b8702a3904b228b71f8518c59de5759fef34066260ef53b100fcb93e83bff168a5805555d0c669bd96a675d541829562aea0f3b27f910a73a70c1573eefdf1b8  add-gts7fewifi-dts.patch
+319d899fe20357e3984ca7333346905cf1efab4b406bf6b302ba79a24cfd12940302e79ddc8be6624aa93dc881ee47cdaf9a0d35f7a48c0906db64b30c973cf4  gts7fewifi-sd-slot-quirks.patch
+e22a29da7e52c7b3fb9bb4e9b35f2e54dd03083b170e2bca5aaa60e79eaae759c343da711585a348b6d008b840dc7dad6f350513ce16712b29f1b75304d87df0  gts7fewifi-builtin-dtb.patch
+5d1cb96663ea7a3699378e68a317571b8d1fb17bab0b38597bece130910a8e87ac66e5dcc6e55b9d62ac7686b6408aff795a0e8f04bec96e4ba55c668e5d7b47  gts7fewifi-panel-ft8203.patch
+fa441eb36b02e7ff1f128d1372d4768f70e6b15c6aa4acdbe13a6c97e91ca3e8e23ba988107e9d6b16c082c0956676bc40f2d02f50886b9e091dddd1683a1f50  gts7fewifi-touch-ft8203.patch
+08e25d044ceaaf7c71a77b7a4cd9ad9d798b97c64ab8b95c12c32a03d61383dc4f3366d16bd6bc9aafd7c7fe26f0fe5bd97f447d9b3baaf8438e91e9f82a6454  drm-msm-dsi-dsc-slice-per-pkt.patch
+744bc4e88fd897a1a15a33d6c238b71251069e4b4e2cee1baec95f00f83d10a4e2731264b6fc1c43a98570d32f1980b337e98aa43ff74ffc762678d540852518  gts7fewifi-dsi-fifo-empty-is-not-an-error.patch
+9e7bb902d7e75b4d74b0293e6c6c795591e240c4d60a95d1f57668dc7debbedd17e6a07d2091685524b53c724510219bdf4028eec61113d82a7a17bc9d641250  gts7fewifi-dpu-dsc-width-round-up.patch
+de6316394111e88329a64c21b970965e6d9a9442d84ef1f71abf73235d2b966fd952fb00f2b923da0886f1a2f110e288c7331215871925f5210f7dc4e9af4019  gts7fewifi-dsi-clear-errors-before-arming.patch
+9334f6ffc7f968a8686b47b3482089b3789f08b63228b394bc42e272f206963876b36b893b1396ba9e4df6c9010fa7a2165e402281d3333c0eecc1e35be7f2b1  gts7fewifi-dsi-pclk-divider-parent.patch
+0f9f823b8658f04c240cac68ddc67db8e8e9e8f3f8f8619fbd2901358149840b612c2b5248207f201319b044f6a22071a4b3f0dfd6b86fd3f5e75eba40048cfc  gts7fewifi-battery-sm5714.patch
+45390c069a3e9b1a661d90519c1075f2cbed15d6828969a4174e6737d0f9b9e7549cafdb5be7d66f28ae3d98d0a6819fcbc67e8443ef49574609b9f4f99b8165  gts7fewifi-sndcard-quat-tdm.patch
+5eeec4629b098bd57c6a0500b62c37393bdc3750f461f756d0a16827ed21cdcd8ef961f10529a76b0d886f25ab51e012eed1417465ac7bd0946d9944ad34b528  gts7fewifi-q6afe-tdm-frame-shape.patch
+9b8ff673c2d6febc159d5d7851b00d1fd61913e577db254b914cc9d6b7c6296392fbb12ed664c564e00c8d96c95c0e9078dd00852f9107a49ca619a4a3508b8c  gts7fewifi-cs35l45-rx-slot.patch
+2454e423df7261030ce7e065e813a1a38a98ecfcad1213321a79d72c02a645350b271ea33883fcdf9e7b4f94d927cd88fd2a65a150a269e47f5f571816d4b103  gts7fewifi-cs35l45-mute-stream.patch
+6b60dce2c36bb3c2cbe5af4e4bcf7760f398d11e72f6d4a1cb37f6bb945a8fa8da7ebc1ec27c04987ae6a63c4ad2b8a95ccc2f4dd21b995f1028f75313ab6e49  gts7fewifi-w9021-pen.patch
+b9e64e7abfd85bd6202d831a53b8f7a0c6fba0565a1cb90c1e05c92bded3fbc155ba1c3d4310266b4e8f3451f7b91c3b38837f4965b4ad11175a6ab9e04e0e7b  sboot-vendor-boot.dtb
+431f55bfcde5d73cc84824c7dcfb1ac65535335372b7af156cbaca76104f132943d77cb4515bbb349fa198fa74a7d009e6f0125d07ffdad6abf420128f8c0902  config-samsung-gts7fewifi.aarch64
+"

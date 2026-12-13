@@ -1,0 +1,385 @@
+Subject: Input: add Wacom W9021 S Pen driver for Samsung tablets
+
+Query and report coordinates from the W9021 I2C digitizer. Its protocol
+does not match HID over I2C or wacom_i2c.
+
+diff --git a/drivers/input/touchscreen/Kconfig b/drivers/input/touchscreen/Kconfig
+index 5810b1d..e6378f0 100644
+--- a/drivers/input/touchscreen/Kconfig
++++ b/drivers/input/touchscreen/Kconfig
+@@ -610,6 +610,19 @@ config TOUCHSCREEN_WACOM_I2C
+ 	  To compile this driver as a module, choose M here: the module
+ 	  will be called wacom_i2c.
+ 
++config TOUCHSCREEN_WACOM_W9021
++	tristate "Wacom W9021 S Pen support (I2C)"
++	depends on I2C
++	help
++	  Say Y here for the Samsung S Pen protocol spoken by Wacom
++	  W9021 EMR digitizers (Galaxy Tab S7 FE and relatives): plain
++	  32-byte query, one-byte start/stop commands, 17-byte
++	  coordinate packets per interrupt. The driver never flashes
++	  firmware.
++
++	  To compile this driver as a module, choose M here: the module
++	  will be called wacom_w9021.
++
+ config TOUCHSCREEN_WACOM_W9000
+ 	tristate "Wacom W9000-series penabled touchscreen (I2C)"
+ 	depends on I2C
+diff --git a/drivers/input/touchscreen/Makefile b/drivers/input/touchscreen/Makefile
+index 153dc1b..d4560cf 100644
+--- a/drivers/input/touchscreen/Makefile
++++ b/drivers/input/touchscreen/Makefile
+@@ -100,6 +100,7 @@ tsc2007-$(CONFIG_TOUCHSCREEN_TSC2007_IIO)	+= tsc2007_iio.o
+ obj-$(CONFIG_TOUCHSCREEN_TSC2007)	+= tsc2007.o
+ obj-$(CONFIG_TOUCHSCREEN_WACOM_W8001)	+= wacom_w8001.o
+ obj-$(CONFIG_TOUCHSCREEN_WACOM_I2C)	+= wacom_i2c.o
++obj-$(CONFIG_TOUCHSCREEN_WACOM_W9021)	+= wacom_w9021.o
+ obj-$(CONFIG_TOUCHSCREEN_WACOM_W9000)	+= wacom_w9000.o
+ obj-$(CONFIG_TOUCHSCREEN_WDT87XX_I2C)	+= wdt87xx_i2c.o
+ obj-$(CONFIG_TOUCHSCREEN_WM831X)	+= wm831x-ts.o
+diff --git a/drivers/input/touchscreen/wacom_w9021.c b/drivers/input/touchscreen/wacom_w9021.c
+new file mode 100644
+index 0000000..0997f04
+--- /dev/null
++++ b/drivers/input/touchscreen/wacom_w9021.c
+@@ -0,0 +1,338 @@
++// SPDX-License-Identifier: GPL-2.0-only
++
++#include <linux/delay.h>
++#include <linux/gpio/consumer.h>
++#include <linux/i2c.h>
++#include <linux/input.h>
++#include <linux/interrupt.h>
++#include <linux/mod_devicetable.h>
++#include <linux/module.h>
++#include <linux/of.h>
++#include <linux/regulator/consumer.h>
++
++#define W9021_START_CMD		0x31
++#define W9021_STOP_CMD		0x30
++
++#define W9021_QUERY_SIZE	32
++#define W9021_QUERY_POS		16
++#define W9021_QUERY_RETRIES	3
++
++#define W9021_Q_HEADER		0x00
++#define W9021_Q_X1		0x01
++#define W9021_Q_X2		0x02
++#define W9021_Q_Y1		0x03
++#define W9021_Q_Y2		0x04
++#define W9021_Q_PRESSURE1	0x05
++#define W9021_Q_PRESSURE2	0x06
++
++#define W9021_PACKET_SIZE	17
++#define W9021_PACKET_COORD	1
++
++struct w9021 {
++	struct i2c_client *client;
++	struct input_dev *input;
++	struct regulator *avdd;
++	struct gpio_desc *fwe;
++	int origin[2];
++	int x_invert;
++	int y_invert;
++	int xy_switch;
++	u16 max_x;
++	u16 max_y;
++};
++
++static int w9021_send_cmd(struct w9021 *w, u8 cmd)
++{
++	int ret, retry;
++
++	for (retry = 0; retry < 3; retry++) {
++		ret = i2c_master_send(w->client, &cmd, 1);
++		msleep(50);
++		if (ret == 1)
++			return 0;
++		if (ret >= 0)
++			ret = -EIO;
++	}
++
++	return ret;
++}
++
++static int w9021_query(struct w9021 *w, u16 *max_x, u16 *max_y, u16 *max_p)
++{
++	u8 data[W9021_QUERY_SIZE];
++	u8 *q = data + W9021_QUERY_POS;
++	int ret, i;
++
++	for (i = 0; i < W9021_QUERY_RETRIES; i++) {
++		ret = i2c_master_recv(w->client, data, sizeof(data));
++		if (ret == sizeof(data) && q[W9021_Q_HEADER] == 0x0f)
++			break;
++		if (ret >= 0)
++			ret = -EIO;
++	}
++	if (i == W9021_QUERY_RETRIES)
++		return ret;
++
++	*max_x = (u16)q[W9021_Q_X1] << 8 | q[W9021_Q_X2];
++	*max_y = (u16)q[W9021_Q_Y1] << 8 | q[W9021_Q_Y2];
++	*max_p = (u16)q[W9021_Q_PRESSURE1] << 8 | q[W9021_Q_PRESSURE2];
++
++	dev_info(&w->client->dev, "query: max %u x %u pressure %u fw %02x%02x\n",
++		 *max_x, *max_y, *max_p, q[0x07], q[0x08]);
++
++	return 0;
++}
++
++static void w9021_report_release(struct w9021 *w)
++{
++	input_report_key(w->input, BTN_TOOL_PEN, 0);
++	input_report_key(w->input, BTN_TOOL_RUBBER, 0);
++	input_report_key(w->input, BTN_TOUCH, 0);
++	input_report_abs(w->input, ABS_PRESSURE, 0);
++	input_sync(w->input);
++}
++
++static void w9021_coord(struct w9021 *w, u8 *data)
++{
++	int x, y, pressure, height;
++	int tilt_x, tilt_y, tool;
++	bool rdy, prox, stylus;
++	s16 tmp;
++
++	/* Byte 0: bit 7 ready, bit 6 rubber, bit 5 stylus, bit 4 touch. */
++	rdy = data[0] & 0x80;
++	x = (u16)data[1] << 8 | data[2];
++	y = (u16)data[3] << 8 | data[4];
++	pressure = (u16)(data[5] & 0x0f) << 8 | data[6];
++	height = data[7];
++	tilt_x = (s8)data[8];
++	tilt_y = (s8)data[9];
++
++	x -= w->origin[0];
++	y -= w->origin[1];
++	if (w->x_invert) {
++		x = w->max_x - x;
++		tilt_x = -tilt_x;
++	}
++	if (w->y_invert) {
++		y = w->max_y - y;
++		tilt_y = -tilt_y;
++	}
++	if (w->xy_switch) {
++		tmp = x;
++		x = y;
++		y = tmp;
++		tmp = tilt_x;
++		tilt_x = tilt_y;
++		tilt_y = tmp;
++	}
++
++	if (!rdy) {
++		w9021_report_release(w);
++		return;
++	}
++
++	prox = data[0] & 0x10;
++	stylus = data[0] & 0x20;
++	tool = (data[0] & 0x40) ? BTN_TOOL_RUBBER : BTN_TOOL_PEN;
++
++	input_report_abs(w->input, ABS_X, x);
++	input_report_abs(w->input, ABS_Y, y);
++	input_report_key(w->input, BTN_STYLUS, stylus);
++	input_report_key(w->input, BTN_TOUCH, prox);
++	input_report_abs(w->input, ABS_PRESSURE, pressure);
++	input_report_abs(w->input, ABS_DISTANCE, height);
++	input_report_abs(w->input, ABS_TILT_X, tilt_x);
++	input_report_abs(w->input, ABS_TILT_Y, tilt_y);
++	input_report_key(w->input, tool, 1);
++	input_sync(w->input);
++}
++
++static irqreturn_t w9021_irq(int irq, void *dev_id)
++{
++	struct w9021 *w = dev_id;
++	u8 data[W9021_PACKET_SIZE];
++	int ret;
++
++	ret = i2c_master_recv(w->client, data, sizeof(data));
++	if (ret != sizeof(data))
++		return IRQ_HANDLED;
++
++	if ((data[0] & 0x0f) == W9021_PACKET_COORD)
++		w9021_coord(w, data);
++
++	return IRQ_HANDLED;
++}
++
++static int w9021_input_open(struct input_dev *input)
++{
++	struct w9021 *w = input_get_drvdata(input);
++
++	return w9021_send_cmd(w, W9021_START_CMD);
++}
++
++static void w9021_input_close(struct input_dev *input)
++{
++	struct w9021 *w = input_get_drvdata(input);
++
++	w9021_report_release(w);
++	w9021_send_cmd(w, W9021_STOP_CMD);
++}
++
++static int w9021_probe(struct i2c_client *client)
++{
++	struct device *dev = &client->dev;
++	struct w9021 *w;
++	u16 max_x, max_y, max_p;
++	u32 invert[3];
++	int ret;
++
++	if (!i2c_check_functionality(client->adapter, I2C_FUNC_I2C))
++		return -EIO;
++
++	w = devm_kzalloc(dev, sizeof(*w), GFP_KERNEL);
++	if (!w)
++		return -ENOMEM;
++
++	w->client = client;
++	i2c_set_clientdata(client, w);
++
++	w->avdd = devm_regulator_get(dev, "wacom_avdd");
++	if (IS_ERR(w->avdd))
++		return PTR_ERR(w->avdd);
++
++	/* FWE low selects normal operation over flash mode. */
++	w->fwe = devm_gpiod_get(dev, "wacom,fwe", GPIOD_OUT_LOW);
++	if (IS_ERR(w->fwe))
++		return PTR_ERR(w->fwe);
++
++	if (!of_property_read_u32_array(dev->of_node, "wacom,invert", invert, 3)) {
++		w->x_invert = invert[0];
++		w->y_invert = invert[1];
++		w->xy_switch = invert[2];
++	}
++	of_property_read_u32_array(dev->of_node, "wacom,origin",
++				   (u32 *)w->origin, 2);
++
++	/* Power cycle, the downstream reset: off, 100 ms, on, 200 ms. */
++	ret = regulator_enable(w->avdd);
++	if (ret)
++		return ret;
++	msleep(200);
++
++	ret = w9021_query(w, &max_x, &max_y, &max_p);
++	if (ret) {
++		dev_err(dev, "query failed: %d\n", ret);
++		goto err_regulator;
++	}
++	w->max_x = max_x;
++	w->max_y = max_y;
++
++	w->input = devm_input_allocate_device(dev);
++	if (!w->input) {
++		ret = -ENOMEM;
++		goto err_regulator;
++	}
++
++	w->input->name = "Wacom W9021 Digitizer";
++	w->input->id.bustype = BUS_I2C;
++	w->input->id.vendor = 0x56a;
++	w->input->open = w9021_input_open;
++	w->input->close = w9021_input_close;
++
++	input_set_capability(w->input, EV_KEY, BTN_TOOL_PEN);
++	input_set_capability(w->input, EV_KEY, BTN_TOOL_RUBBER);
++	input_set_capability(w->input, EV_KEY, BTN_STYLUS);
++	input_set_capability(w->input, EV_KEY, BTN_TOUCH);
++	if (w->xy_switch) {
++		input_set_abs_params(w->input, ABS_X, 0, max_y, 0, 0);
++		input_set_abs_params(w->input, ABS_Y, 0, max_x, 0, 0);
++	} else {
++		input_set_abs_params(w->input, ABS_X, 0, max_x, 0, 0);
++		input_set_abs_params(w->input, ABS_Y, 0, max_y, 0, 0);
++	}
++
++	/* libinput needs nonzero axis resolution. */
++	input_abs_set_res(w->input, ABS_X, 100);
++	input_abs_set_res(w->input, ABS_Y, 100);
++	input_set_abs_params(w->input, ABS_PRESSURE, 0, max_p, 0, 0);
++	input_set_abs_params(w->input, ABS_DISTANCE, 0, 255, 0, 0);
++	input_set_abs_params(w->input, ABS_TILT_X, -63, 63, 0, 0);
++	input_set_abs_params(w->input, ABS_TILT_Y, -63, 63, 0, 0);
++
++	input_set_drvdata(w->input, w);
++
++	ret = devm_request_threaded_irq(dev, client->irq, NULL, w9021_irq,
++					IRQF_ONESHOT, "w9021", w);
++	if (ret)
++		goto err_regulator;
++
++	ret = input_register_device(w->input);
++	if (ret)
++		goto err_regulator;
++
++	return 0;
++
++err_regulator:
++	regulator_disable(w->avdd);
++	return ret;
++}
++
++static void w9021_remove(struct i2c_client *client)
++{
++	struct w9021 *w = i2c_get_clientdata(client);
++
++	w9021_send_cmd(w, W9021_STOP_CMD);
++	regulator_disable(w->avdd);
++}
++
++static int w9021_suspend(struct device *dev)
++{
++	struct w9021 *w = i2c_get_clientdata(to_i2c_client(dev));
++
++	w9021_send_cmd(w, W9021_STOP_CMD);
++	regulator_disable(w->avdd);
++	return 0;
++}
++
++static int w9021_resume(struct device *dev)
++{
++	struct w9021 *w = i2c_get_clientdata(to_i2c_client(dev));
++	int ret;
++
++	ret = regulator_enable(w->avdd);
++	if (ret)
++		return ret;
++	msleep(200);
++
++	return w9021_send_cmd(w, W9021_START_CMD);
++}
++
++static DEFINE_SIMPLE_DEV_PM_OPS(w9021_pm, w9021_suspend, w9021_resume);
++
++static const struct of_device_id w9021_of_match[] = {
++	{ .compatible = "wacom,w9021" },
++	{ }
++};
++MODULE_DEVICE_TABLE(of, w9021_of_match);
++
++static const struct i2c_device_id w9021_id[] = {
++	{ "w9021" },
++	{ }
++};
++MODULE_DEVICE_TABLE(i2c, w9021_id);
++
++static struct i2c_driver w9021_driver = {
++	.driver = {
++		.name = "w9021",
++		.pm = pm_sleep_ptr(&w9021_pm),
++		.of_match_table = w9021_of_match,
++	},
++	.probe = w9021_probe,
++	.remove = w9021_remove,
++	.id_table = w9021_id,
++};
++module_i2c_driver(w9021_driver);
++
++MODULE_DESCRIPTION("Wacom W9021 EMR digitizer, Samsung S Pen protocol");
++MODULE_LICENSE("GPL");

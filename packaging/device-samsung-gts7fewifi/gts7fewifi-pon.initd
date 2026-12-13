@@ -1,0 +1,10 @@
+#!/sbin/openrc-run
+description="gts7fewifi power/volume key workaround"
+command="/usr/bin/gts7fewifi-pon"
+pidfile="/run/gts7fewifi-pon.pid"
+command_background=true
+
+depend() {
+	need localmount
+	after udev
+}

@@ -1,0 +1,33 @@
+diff --git a/drivers/gpu/drm/msm/dsi/dsi_host.c b/drivers/gpu/drm/msm/dsi/dsi_host.c
+index 982abaa..810e1ad 100644
+--- a/drivers/gpu/drm/msm/dsi/dsi_host.c
++++ b/drivers/gpu/drm/msm/dsi/dsi_host.c
+@@ -1621,11 +1621,27 @@ static void dsi_dln0_phy_err(struct msm_dsi_host *msm_host)
+ 	}
+ }
+ 
++/* FIFO empty, full and watermark bits are state, not errors. */
++#define DSI_FIFO_STATUS_ERROR ( \
++	DSI_FIFO_STATUS_VIDEO_MDP_FIFO_OVERFLOW | \
++	DSI_FIFO_STATUS_VIDEO_MDP_FIFO_UNDERFLOW | \
++	DSI_FIFO_STATUS_CMD_MDP_FIFO_UNDERFLOW | \
++	DSI_FIFO_STATUS_CMD_DMA_FIFO_UNDERFLOW | \
++	DSI_FIFO_STATUS_DLN0_LP_FIFO_OVERFLOW | \
++	DSI_FIFO_STATUS_DLN0_HS_FIFO_OVERFLOW | \
++	DSI_FIFO_STATUS_DLN0_HS_FIFO_UNDERFLOW | \
++	DSI_FIFO_STATUS_DLN1_HS_FIFO_OVERFLOW | \
++	DSI_FIFO_STATUS_DLN1_HS_FIFO_UNDERFLOW | \
++	DSI_FIFO_STATUS_DLN2_HS_FIFO_OVERFLOW | \
++	DSI_FIFO_STATUS_DLN2_HS_FIFO_UNDERFLOW | \
++	DSI_FIFO_STATUS_DLN3_HS_FIFO_OVERFLOW | \
++	DSI_FIFO_STATUS_DLN3_HS_FIFO_UNDERFLOW)
++
+ static void dsi_fifo_status(struct msm_dsi_host *msm_host)
+ {
+ 	u32 status;
+ 
+-	status = dsi_read(msm_host, REG_DSI_FIFO_STATUS);
++	status = dsi_read(msm_host, REG_DSI_FIFO_STATUS) & DSI_FIFO_STATUS_ERROR;
+ 
+ 	/* fifo underflow, overflow */
+ 	if (status) {

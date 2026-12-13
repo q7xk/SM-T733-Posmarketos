@@ -1,0 +1,45 @@
+# gts7fewifi: the FT8203 panel dies on any DPMS/FBIOBLANK event, and suspend
+# reboots. PowerDevil must never blank or suspend. Screen off is handled by the
+# gts7fewifi-pon daemon, which sets backlight brightness to 0 while the panel
+# stays powered.
+#
+# Keys verified against PowerDevilProfileSettings.kcfg (KDE PowerDevil):
+# DimDisplayWhenIdle, TurnOffDisplayWhenIdle, LockBeforeTurnOffDisplay,
+# TurnOffDisplayIdleTimeoutSec, TurnOffDisplayIdleTimeoutWhenLockedSec,
+# DimDisplayIdleTimeoutSec, AutoSuspendAction, AutoSuspendIdleTimeoutSec,
+# PowerButtonAction, LidAction. 0 = no action, large timeout = never.
+[AC]
+DimDisplayWhenIdle=false
+TurnOffDisplayWhenIdle=false
+LockBeforeTurnOffDisplay=false
+TurnOffDisplayIdleTimeoutSec=2147483647
+TurnOffDisplayIdleTimeoutWhenLockedSec=2147483647
+DimDisplayIdleTimeoutSec=2147483647
+AutoSuspendAction=0
+AutoSuspendIdleTimeoutSec=2147483647
+PowerButtonAction=0
+LidAction=0
+
+[Battery]
+DimDisplayWhenIdle=false
+TurnOffDisplayWhenIdle=false
+LockBeforeTurnOffDisplay=false
+TurnOffDisplayIdleTimeoutSec=2147483647
+TurnOffDisplayIdleTimeoutWhenLockedSec=2147483647
+DimDisplayIdleTimeoutSec=2147483647
+AutoSuspendAction=0
+AutoSuspendIdleTimeoutSec=2147483647
+PowerButtonAction=0
+LidAction=0
+
+[LowBattery]
+DimDisplayWhenIdle=false
+TurnOffDisplayWhenIdle=false
+LockBeforeTurnOffDisplay=false
+TurnOffDisplayIdleTimeoutSec=2147483647
+TurnOffDisplayIdleTimeoutWhenLockedSec=2147483647
+DimDisplayIdleTimeoutSec=2147483647
+AutoSuspendAction=0
+AutoSuspendIdleTimeoutSec=2147483647
+PowerButtonAction=0
+LidAction=0

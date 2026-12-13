@@ -1,0 +1,11 @@
+#!/bin/sh
+# Enable the power-key daemon under both init systems used by pmOS.
+if [ -x /sbin/rc-update ] && [ -e /etc/init.d/gts7fewifi-pon ]; then
+	rc-update add gts7fewifi-pon default 2>/dev/null || true
+fi
+if [ -d /etc/systemd/system ]; then
+	mkdir -p /etc/systemd/system/multi-user.target.wants
+	ln -sf /usr/lib/systemd/system/gts7fewifi-pon.service \
+		/etc/systemd/system/multi-user.target.wants/gts7fewifi-pon.service 2>/dev/null || true
+fi
+exit 0

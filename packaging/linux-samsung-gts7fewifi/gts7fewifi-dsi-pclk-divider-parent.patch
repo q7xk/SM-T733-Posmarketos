@@ -1,0 +1,46 @@
+diff --git a/drivers/gpu/drm/msm/dsi/phy/dsi_phy_7nm.c b/drivers/gpu/drm/msm/dsi/phy/dsi_phy_7nm.c
+--- a/drivers/gpu/drm/msm/dsi/phy/dsi_phy_7nm.c
++++ b/drivers/gpu/drm/msm/dsi/phy/dsi_phy_7nm.c
+@@ -667,7 +667,8 @@
+ 
+ 	dsi_pll_cmn_clk_cfg0_write(pll_7nm,
+ 				   DSI_7nm_PHY_CMN_CLK_CFG0_DIV_CTRL_3_0(cached->bit_clk_div) |
+-				   DSI_7nm_PHY_CMN_CLK_CFG0_DIV_CTRL_7_4(cached->pix_clk_div));
++				   (readl(pll_7nm->phy->base + REG_DSI_7nm_PHY_CMN_CLK_CFG0) &
++				    DSI_7nm_PHY_CMN_CLK_CFG0_DIV_CTRL_7_4__MASK));
+ 	dsi_pll_cmn_clk_cfg1_update(pll_7nm, DSI_7nm_PHY_CMN_CLK_CFG1_DSICLK_SEL__MASK,
+ 				    cached->pll_mux);
+ 
+@@ -736,7 +737,7 @@
+ 	};
+ 	struct device *dev = &pll_7nm->phy->pdev->dev;
+ 	struct clk_hw *hw, *pll_out_div, *pll_bit, *pll_by_2_bit;
+-	struct clk_hw *pll_post_out_div, *phy_pll_out_dsi_parent;
++	struct clk_hw *pll_post_out_div;
+ 	int ret;
+ 
+ 	DBG("DSI%d", pll_7nm->phy->id);
+@@ -814,7 +815,6 @@
+ 		dsi_pll_cmn_clk_cfg1_update(pll_7nm,
+ 					    DSI_7nm_PHY_CMN_CLK_CFG1_DSICLK_SEL__MASK,
+ 					    DSI_7nm_PHY_CMN_CLK_CFG1_DSICLK_SEL(3));
+-		phy_pll_out_dsi_parent = pll_post_out_div;
+ 	} else {
+ 		snprintf(clk_name, sizeof(clk_name), "dsi%d_pclk_mux", pll_7nm->phy->id);
+ 
+@@ -830,14 +830,13 @@
+ 			goto fail;
+ 		}
+ 
+-		phy_pll_out_dsi_parent = hw;
+ 	}
+ 
+ 	snprintf(clk_name, sizeof(clk_name), "dsi%d_phy_pll_out_dsiclk", pll_7nm->phy->id);
+ 
+ 	/* PIX CLK DIV : DIV_CTRL_7_4*/
+ 	hw = devm_clk_hw_register_divider_parent_hw(dev, clk_name,
+-			phy_pll_out_dsi_parent, 0,
++			pll_by_2_bit, 0,
+ 			pll_7nm->phy->base + REG_DSI_7nm_PHY_CMN_CLK_CFG0,
+ 			4, 4, CLK_DIVIDER_ONE_BASED, &pll_7nm->postdiv_lock);
+ 	if (IS_ERR(hw)) {

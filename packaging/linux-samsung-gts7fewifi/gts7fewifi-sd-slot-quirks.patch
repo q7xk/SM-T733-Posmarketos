@@ -1,0 +1,16 @@
+arm64: dts: qcom: gts7fewifi: limit SD clock and poll card detect
+
+CMD19 tuning fails at 202 MHz and passes at 100 MHz. Card insertion
+at boot is not detected without polling.
+
+diff --git a/arch/arm64/boot/dts/qcom/sm7325-samsung-gts7fewifi.dts b/arch/arm64/boot/dts/qcom/sm7325-samsung-gts7fewifi.dts
+--- a/arch/arm64/boot/dts/qcom/sm7325-samsung-gts7fewifi.dts
++++ b/arch/arm64/boot/dts/qcom/sm7325-samsung-gts7fewifi.dts
+@@ -1564,4 +1564,7 @@
+ &sdhc_2 {
+ 	status = "okay";
+ 
++	max-frequency = <100000000>;
++	broken-cd;
++
+ 	pinctrl-names = "default", "sleep";

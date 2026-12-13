@@ -1,0 +1,4 @@
+# qpnp_pon has no usable scancodes: both POWER and VOLUMEDOWN arrive on the
+# same input node. Hide it from libinput; gts7fewifi-pon grabs the raw node
+# and re-emits a clean KEY_VOLUMEDOWN through uinput.
+SUBSYSTEM=="input", ATTRS{name}=="qpnp_pon", ENV{LIBINPUT_IGNORE_DEVICE}="1"

@@ -1,0 +1,109 @@
+maintainer="dh <kood7567@gmail.com>"
+pkgname=firmware-samsung-gts7fewifi
+pkgver=1
+pkgrel=1
+pkgdesc="Firmware for Samsung Galaxy Tab S7 FE Wi-Fi"
+url="https://dumps.tadiphone.dev/dumps/samsung/gts7fewifi"
+arch="aarch64"
+license="proprietary"
+options="!check !archcheck !tracedeps !strip pmb:cross-native"
+
+# The dump host migrated from GitLab to cgit. The old "/-/raw/<commit>/<path>"
+# URLs now return 404. cgit serves the same pinned commit with
+# "<path>?id=<commit>"; all hashes below were re-verified against that endpoint.
+_commit="165e766e37aa3df1e33b81b5eaeeabb04a7ccd6f"
+_repo="$url/plain"
+
+_apnhlos_commit="1ecfa9fef9bb683a541f05c433f9393e407394aa"
+_apnhlos_repo="https://github.com/DH0516/firmware-samsung-gts7fewifi"
+
+_dump_files="
+	wpss.b00<vendor/firmware/wpss.b00
+	wpss.b01<vendor/firmware/wpss.b01
+	wpss.b02<vendor/firmware/wpss.b02
+	wpss.b03<vendor/firmware/wpss.b03
+	wpss.b04<vendor/firmware/wpss.b04
+	wpss.b05<vendor/firmware/wpss.b05
+	wpss.b06<vendor/firmware/wpss.b06
+	wpss.b07<vendor/firmware/wpss.b07
+	wpss.mdt<vendor/firmware/wpss.mdt
+	focaltech_ts_fw_ft8203.bin<vendor/firmware/tsp_focaltech/ft8203_gts7xllite.bin
+"
+
+for _entry in $_dump_files; do
+	_src="${_entry##*<}"
+	_flat="$(echo "$_src" | tr '/' '_')"
+	source="$source $pkgname-$_commit-$_flat::$_repo/$_src?id=$_commit"
+done
+
+_apnhlos_files="
+	adsp.b00
+	adsp.b01
+	adsp.b02
+	adsp.b03
+	adsp.b04
+	adsp.b05
+	adsp.b06
+	adsp.b07
+	adsp.b08
+	adsp.b09
+	adsp.b10
+	adsp.b11
+	adsp.b12
+	adsp.b13
+	adsp.b14
+	adsp.b15
+	adsp.b16
+	adsp.b17
+	adsp.b18
+	adsp.b19
+	adsp.b20
+	adsp.b21
+	adsp.b22
+	adsp.b23
+	adsp.b24
+	adsp.b25
+	adsp.b26
+	adsp.b27
+	adsp.b29
+	adsp.b30
+	adsp.b31
+	adsp.b32
+	adsp.b33
+	adsp.b34
+	adsp.mdt
+	a660_zap.b00
+	a660_zap.b01
+	a660_zap.b02
+	a660_zap.mdt
+"
+
+source="$source $pkgname-apnhlos.tar.gz::$_apnhlos_repo/archive/$_apnhlos_commit/$pkgname-apnhlos-$_apnhlos_commit.tar.gz"
+
+package() {
+	for _entry in $_dump_files; do
+		_dest="${_entry%%<*}"
+		_src="${_entry##*<}"
+		_flat="$(echo "$_src" | tr '/' '_')"
+		install -Dm644 "$srcdir/$pkgname-$_commit-$_flat" \
+			"$pkgdir/lib/firmware/$_dest"
+	done
+
+	for _f in $_apnhlos_files; do
+		install -Dm644 "$srcdir/$pkgname-$_apnhlos_commit/$_f" \
+			"$pkgdir/lib/firmware/$_f"
+	done
+}
+sha512sums="
+dbe520f4680ad152bb263196abb1f656ccd8518ea49f7b8d9c8978c44b4ff68d255bf90484d59bb63ab1426e47a8a9f9ca323a295ea3b73faaf7c12224045c56  firmware-samsung-gts7fewifi-165e766e37aa3df1e33b81b5eaeeabb04a7ccd6f-vendor_firmware_wpss.b00
+e0a461b14660ab3321b9953e694c05450f04604ddd30c427fe525cd5b73b1031bc5e1385607e5d6ded4b6dbe2412efe1a71c0211c02aaf0a8d89d13ae7e6d85a  firmware-samsung-gts7fewifi-165e766e37aa3df1e33b81b5eaeeabb04a7ccd6f-vendor_firmware_wpss.b01
+a9a43ea0e9401ec6e07bc9e134447e8c8c9e8bdba2d59e52008442518f378792d505a7ecfec47c457b7e829218b5f949d3076709ec22a1198c79a4c96be3c6d7  firmware-samsung-gts7fewifi-165e766e37aa3df1e33b81b5eaeeabb04a7ccd6f-vendor_firmware_wpss.b02
+79672522982792d2a6ff448f4ed293c48cea896c57526ef57ca2c4075bf96a64ec7b9811e909f1e4e91de0c055a4e71858c8e59d17917cc73479f3796bb02714  firmware-samsung-gts7fewifi-165e766e37aa3df1e33b81b5eaeeabb04a7ccd6f-vendor_firmware_wpss.b03
+7fac805002480012c6e4002e604d1be1397693e4e6389f00e336300c7f89398c18a63283f02bcaab81c9efad3883c7ff3f0cc1cb6094ba49a638a5fec11d0840  firmware-samsung-gts7fewifi-165e766e37aa3df1e33b81b5eaeeabb04a7ccd6f-vendor_firmware_wpss.b04
+1b2720906cc0085050a55bb2e73a10e6f503b6e1397059d1b854d05408e3eb86a33f0ba7055090d82e837d3482a35d04817f88a9c4c1464ad00a39cfb6924265  firmware-samsung-gts7fewifi-165e766e37aa3df1e33b81b5eaeeabb04a7ccd6f-vendor_firmware_wpss.b05
+db02b36b66ffb2d2d2760a27cbb5660ebfa1c9c3fc630e63e0596a20401b7d96ef79a56ca640b496b03deda050a6b08014d8c975ac49f6bfd11de038cea3b09a  firmware-samsung-gts7fewifi-165e766e37aa3df1e33b81b5eaeeabb04a7ccd6f-vendor_firmware_wpss.b06
+47d614ba6ff8bcf9e9bcc8ad7b97b94087ade65f7e6688c4bc7b7689c1029bab1bfb2400e2d377b456dbe92f3115e4552db7e8faf72972dce75e7f3361383264  firmware-samsung-gts7fewifi-165e766e37aa3df1e33b81b5eaeeabb04a7ccd6f-vendor_firmware_wpss.b07
+d80b72b9c2da333eae7d18664233d7d4cc0c4ac2d4457a760cc852c1ed53ac656af98f8ff7c74baf699fb97dc4e3ed3690a111aa7b5d8c34d4bf0e6c85fd2509  firmware-samsung-gts7fewifi-165e766e37aa3df1e33b81b5eaeeabb04a7ccd6f-vendor_firmware_wpss.mdt
+00fb3d87532f984fb6b99ace1adeea0579d97c7a3ddae770903fa2ef6830d0122c3e8e6b08108b4eeefc81fa323ff2d6bd3c116789b6732fa5d1161414575bd9  firmware-samsung-gts7fewifi-165e766e37aa3df1e33b81b5eaeeabb04a7ccd6f-vendor_firmware_tsp_focaltech_ft8203_gts7xllite.bin
+30134f8974323785b119c9b2ed1a5810714ec267abb5f72974e5c7f9ccdbc1ac76956fc4c3c3bcc0d0040d5b2817b72e9db72cee03cc41e2517ac89a9a44e7d7  firmware-samsung-gts7fewifi-apnhlos.tar.gz
+"

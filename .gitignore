@@ -1,0 +1,5 @@
+build/
+*.orig
+*.rej
+*.part
+__pycache__/

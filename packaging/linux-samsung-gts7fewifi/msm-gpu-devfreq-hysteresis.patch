@@ -1,0 +1,13 @@
+diff --git a/drivers/gpu/drm/msm/msm_gpu_devfreq.c b/drivers/gpu/drm/msm/msm_gpu_devfreq.c
+--- a/drivers/gpu/drm/msm/msm_gpu_devfreq.c
++++ b/drivers/gpu/drm/msm/msm_gpu_devfreq.c
+@@ -153,7 +153,8 @@
+ 	 * at (for ex) 30fps at 50% utilization.
+ 	 */
+ 	priv->gpu_devfreq_config.upthreshold = 50;
+-	priv->gpu_devfreq_config.downdifferential = 10;
++	/* Avoid OPP flapping on SM7325. */
++	priv->gpu_devfreq_config.downdifferential = 30;
+ 
+ 	mutex_init(&df->lock);
+ 	df->suspended = true;

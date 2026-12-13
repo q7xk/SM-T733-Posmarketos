@@ -1,0 +1,26 @@
+Subject: [PATCH] drm/msm/dsi: clear error status before enabling interrupts
+
+Clear write-1-to-clear error status before enabling the DSI interrupt.
+Stale bits can otherwise keep the interrupt asserted.
+
+---
+diff --git a/drivers/gpu/drm/msm/dsi/dsi_host.c b/drivers/gpu/drm/msm/dsi/dsi_host.c
+--- a/drivers/gpu/drm/msm/dsi/dsi_host.c
++++ b/drivers/gpu/drm/msm/dsi/dsi_host.c
+@@ -893,6 +893,16 @@ static void dsi_ctrl_enable(struct msm_dsi_host *msm_host,
+ 		data |= DSI_EOT_PACKET_CTRL_TX_EOT_APPEND;
+ 	dsi_write(msm_host, REG_DSI_EOT_PACKET_CTRL, data);
+ 
++	dsi_write(msm_host, REG_DSI_DLN0_PHY_ERR, 0x11111);
++	dsi_write(msm_host, REG_DSI_FIFO_STATUS, 0xcccc0789);
++	dsi_write(msm_host, REG_DSI_TIMEOUT_STATUS, 0x11111111);
++	dsi_write(msm_host, REG_DSI_ACK_ERR_STATUS, 0x1193bfff);
++
++	data = dsi_read(msm_host, REG_DSI_CLK_STATUS);
++	dsi_write(msm_host, REG_DSI_CLK_STATUS, data | 0x10000);
++	data = dsi_read(msm_host, REG_DSI_STATUS0);
++	dsi_write(msm_host, REG_DSI_STATUS0, data | DSI_STATUS0_INTERLEAVE_OP_CONTENTION);
++
+ 	/* allow only ack-err-status to generate interrupt */
+ 	dsi_write(msm_host, REG_DSI_ERR_INT_MASK0, 0x13ff3fe0);
+ 

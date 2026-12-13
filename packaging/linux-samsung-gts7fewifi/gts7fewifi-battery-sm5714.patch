@@ -1,0 +1,277 @@
+Subject: [PATCH] power: supply: add a Silicon Mitus SM5714 fuel gauge driver
+
+Read capacity, voltage, current and temperature from the SM5714 fuel gauge.
+
+diff --git a/drivers/power/supply/Kconfig b/drivers/power/supply/Kconfig
+index 83392ed6a..ffd4f8c79 100644
+--- a/drivers/power/supply/Kconfig
++++ b/drivers/power/supply/Kconfig
+@@ -1154,6 +1154,17 @@ config FUEL_GAUGE_MM8013
+ 	  the state of charge, temperature, cycle count, actual and design
+ 	  capacity, etc.
+ 
++config BATTERY_SM5714
++	tristate "Silicon Mitus SM5714 fuel gauge"
++	depends on I2C
++	help
++	  Say Y or M here to report the battery on devices that use the
++	  Silicon Mitus SM5714, a combined charger, MUIC, USB-PD controller
++	  and fuel gauge found on Samsung tablets such as the Galaxy Tab S7 FE.
++
++	  This driver speaks only to the fuel gauge half and reports charge,
++	  voltage, current and temperature. It does not control charging.
++
+ config MACSMC_POWER
+ 	tristate "Apple SMC Battery and Power Driver"
+ 	depends on MFD_MACSMC
+diff --git a/drivers/power/supply/Makefile b/drivers/power/supply/Makefile
+index 7ee839dca..1f7e2f2a6 100644
+--- a/drivers/power/supply/Makefile
++++ b/drivers/power/supply/Makefile
+@@ -131,3 +131,4 @@ obj-$(CONFIG_CHARGER_QCOM_SMB2)	+= qcom_smbx.o
+ obj-$(CONFIG_FUEL_GAUGE_MM8013)	+= mm8013.o
+ obj-$(CONFIG_MACSMC_POWER)	+= macsmc-power.o
+ obj-$(CONFIG_CHARGER_MAX77759)	+= max77759_charger.o
++obj-$(CONFIG_BATTERY_SM5714)	+= sm5714_fuelgauge.o
+diff --git a/drivers/power/supply/sm5714_fuelgauge.c b/drivers/power/supply/sm5714_fuelgauge.c
+new file mode 100644
+index 000000000..49adb43e0
+--- /dev/null
++++ b/drivers/power/supply/sm5714_fuelgauge.c
+@@ -0,0 +1,236 @@
++// SPDX-License-Identifier: GPL-2.0-only
++
++#include <linux/i2c.h>
++#include <linux/module.h>
++#include <linux/mod_devicetable.h>
++#include <linux/mutex.h>
++#include <linux/power_supply.h>
++
++#define SM5714_FG_REG_DEVICE_ID		0x00
++#define SM5714_FG_REG_SRAM_RADDR	0x8c
++#define SM5714_FG_REG_SRAM_RDATA	0x8d
++
++#define SM5714_FG_SRAM_SOC		0x00
++#define SM5714_FG_SRAM_VBAT		0x03
++#define SM5714_FG_SRAM_CURRENT		0x05
++#define SM5714_FG_SRAM_TEMPERATURE	0x07
++
++/* Every SRAM value carries its sign in bit 15 and its magnitude in 14:0. */
++#define SM5714_FG_SIGN			BIT(15)
++#define SM5714_FG_MAGNITUDE		GENMASK(14, 0)
++
++struct sm5714_fuelgauge {
++	struct i2c_client *client;
++	struct power_supply *psy;
++	struct mutex lock;	/* serialises the SRAM address window */
++	u32 charge_full_design_uah;
++};
++
++static int sm5714_fg_read_sram(struct sm5714_fuelgauge *fg, u8 addr)
++{
++	int ret;
++
++	guard(mutex)(&fg->lock);
++
++	ret = i2c_smbus_write_word_data(fg->client, SM5714_FG_REG_SRAM_RADDR,
++					addr);
++	if (ret < 0)
++		return ret;
++
++	return i2c_smbus_read_word_data(fg->client, SM5714_FG_REG_SRAM_RDATA);
++}
++
++static int sm5714_fg_get_soc(struct sm5714_fuelgauge *fg)
++{
++	int raw = sm5714_fg_read_sram(fg, SM5714_FG_SRAM_SOC);
++
++	if (raw < 0)
++		return raw;
++
++	return (raw * 10) >> 8;
++}
++
++static int sm5714_fg_get_vbat(struct sm5714_fuelgauge *fg)
++{
++	int raw = sm5714_fg_read_sram(fg, SM5714_FG_SRAM_VBAT);
++
++	if (raw < 0)
++		return raw;
++
++	if (raw & SM5714_FG_SIGN)
++		return 2700 - (((raw & SM5714_FG_MAGNITUDE) * 10) / 109);
++
++	return ((raw * 10) / 109) + 2700;
++}
++
++static int sm5714_fg_get_current(struct sm5714_fuelgauge *fg)
++{
++	int raw = sm5714_fg_read_sram(fg, SM5714_FG_SRAM_CURRENT);
++	int ma;
++
++	if (raw < 0)
++		return raw;
++
++	ma = ((raw & SM5714_FG_MAGNITUDE) * 1000) / 2044;
++
++	return (raw & SM5714_FG_SIGN) ? -ma : ma;
++}
++
++static int sm5714_fg_get_temp(struct sm5714_fuelgauge *fg)
++{
++	int raw = sm5714_fg_read_sram(fg, SM5714_FG_SRAM_TEMPERATURE);
++	int temp;
++
++	if (raw < 0)
++		return raw;
++
++	temp = ((((raw & SM5714_FG_MAGNITUDE) * 10) * 2989) >> 11) >> 8;
++
++	return (raw & SM5714_FG_SIGN) ? -temp : temp;
++}
++
++static int sm5714_fg_get_property(struct power_supply *psy,
++				  enum power_supply_property psp,
++				  union power_supply_propval *val)
++{
++	struct sm5714_fuelgauge *fg = power_supply_get_drvdata(psy);
++	int ret;
++
++	switch (psp) {
++	case POWER_SUPPLY_PROP_PRESENT:
++		val->intval = 1;
++		return 0;
++	case POWER_SUPPLY_PROP_TECHNOLOGY:
++		val->intval = POWER_SUPPLY_TECHNOLOGY_LION;
++		return 0;
++	case POWER_SUPPLY_PROP_CHARGE_FULL_DESIGN:
++		if (!fg->charge_full_design_uah)
++			return -ENODATA;
++		val->intval = fg->charge_full_design_uah;
++		return 0;
++	case POWER_SUPPLY_PROP_CAPACITY:
++		ret = sm5714_fg_get_soc(fg);
++		if (ret < 0)
++			return ret;
++		/* The gauge can report more than 100%. */
++		val->intval = clamp(ret / 10, 0, 100);
++		return 0;
++	case POWER_SUPPLY_PROP_VOLTAGE_NOW:
++		ret = sm5714_fg_get_vbat(fg);
++		if (ret < 0)
++			return ret;
++		val->intval = ret * 1000;
++		return 0;
++	case POWER_SUPPLY_PROP_CURRENT_NOW:
++		ret = sm5714_fg_get_current(fg);
++		if (ret == -EIO || ret == -ENXIO)
++			return ret;
++		val->intval = ret * 1000;
++		return 0;
++	case POWER_SUPPLY_PROP_TEMP:
++		ret = sm5714_fg_get_temp(fg);
++		if (ret == -EIO || ret == -ENXIO)
++			return ret;
++		val->intval = ret;
++		return 0;
++	case POWER_SUPPLY_PROP_STATUS:
++		/* The gauge has no charger status register. */
++		ret = sm5714_fg_get_current(fg);
++		if (ret == -EIO || ret == -ENXIO)
++			return ret;
++		if (ret > 0)
++			val->intval = POWER_SUPPLY_STATUS_CHARGING;
++		else if (ret < 0)
++			val->intval = POWER_SUPPLY_STATUS_DISCHARGING;
++		else
++			val->intval = POWER_SUPPLY_STATUS_NOT_CHARGING;
++		return 0;
++	default:
++		return -EINVAL;
++	}
++}
++
++static const enum power_supply_property sm5714_fg_properties[] = {
++	POWER_SUPPLY_PROP_STATUS,
++	POWER_SUPPLY_PROP_PRESENT,
++	POWER_SUPPLY_PROP_TECHNOLOGY,
++	POWER_SUPPLY_PROP_CAPACITY,
++	POWER_SUPPLY_PROP_VOLTAGE_NOW,
++	POWER_SUPPLY_PROP_CURRENT_NOW,
++	POWER_SUPPLY_PROP_TEMP,
++	POWER_SUPPLY_PROP_CHARGE_FULL_DESIGN,
++};
++
++static const struct power_supply_desc sm5714_fg_desc = {
++	.name		= "sm5714-fuelgauge",
++	.type		= POWER_SUPPLY_TYPE_BATTERY,
++	.properties	= sm5714_fg_properties,
++	.num_properties	= ARRAY_SIZE(sm5714_fg_properties),
++	.get_property	= sm5714_fg_get_property,
++};
++
++static int sm5714_fg_probe(struct i2c_client *client)
++{
++	struct power_supply_config psy_cfg = {};
++	struct device *dev = &client->dev;
++	struct sm5714_fuelgauge *fg;
++	u32 charge_full_design_uah;
++	int ret;
++
++	if (!i2c_check_functionality(client->adapter, I2C_FUNC_SMBUS_WORD_DATA))
++		return -EOPNOTSUPP;
++
++	fg = devm_kzalloc(dev, sizeof(*fg), GFP_KERNEL);
++	if (!fg)
++		return -ENOMEM;
++
++	fg->client = client;
++	ret = devm_mutex_init(dev, &fg->lock);
++	if (ret)
++		return ret;
++
++	ret = i2c_smbus_read_word_data(client, SM5714_FG_REG_DEVICE_ID);
++	if (ret < 0)
++		return dev_err_probe(dev, ret, "failed to read the device ID\n");
++
++	if (!device_property_read_u32(dev, "charge-full-design-microamp-hours",
++				      &charge_full_design_uah))
++		fg->charge_full_design_uah = charge_full_design_uah;
++
++	psy_cfg.drv_data = fg;
++	psy_cfg.fwnode = dev_fwnode(dev);
++
++	fg->psy = devm_power_supply_register(dev, &sm5714_fg_desc, &psy_cfg);
++	if (IS_ERR(fg->psy))
++		return dev_err_probe(dev, PTR_ERR(fg->psy),
++				     "failed to register the power supply\n");
++
++	dev_info(dev, "SM5714 fuel gauge, device ID 0x%04x\n", ret);
++
++	return 0;
++}
++
++static const struct of_device_id sm5714_fg_of_match[] = {
++	{ .compatible = "siliconmitus,sm5714-fuelgauge" },
++	{ }
++};
++MODULE_DEVICE_TABLE(of, sm5714_fg_of_match);
++
++static const struct i2c_device_id sm5714_fg_id[] = {
++	{ "sm5714-fuelgauge" },
++	{ }
++};
++MODULE_DEVICE_TABLE(i2c, sm5714_fg_id);
++
++static struct i2c_driver sm5714_fg_driver = {
++	.driver = {
++		.name = "sm5714-fuelgauge",
++		.of_match_table = sm5714_fg_of_match,
++	},
++	.probe = sm5714_fg_probe,
++	.id_table = sm5714_fg_id,
++};
++module_i2c_driver(sm5714_fg_driver);
++
++MODULE_DESCRIPTION("Silicon Mitus SM5714 fuel gauge driver");
++MODULE_LICENSE("GPL");

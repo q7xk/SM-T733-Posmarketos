@@ -1,0 +1,53 @@
+# Reference: https://postmarketos.org/deviceinfo
+# Please use double quotes only. You can source this file in shell scripts.
+#
+# Samsung Galaxy Tab S7 FE Wi-Fi (SM-T733, gts7fewifi)
+# SoC: Qualcomm Snapdragon 778G / SM7325 (Yupik)
+#
+# Boot chain is Android GKI header version 3: the kernel goes into boot.img,
+# while the initramfs and the DTB go into vendor_boot.img. Both images must be
+# flashed for the device to boot. See docs/02-partitions-bootchain.md.
+deviceinfo_format_version="0"
+deviceinfo_name="Samsung Galaxy Tab S7 FE Wi-Fi"
+deviceinfo_manufacturer="Samsung"
+deviceinfo_codename="samsung-gts7fewifi"
+deviceinfo_year="2021"
+deviceinfo_dtb="qcom/sm7325-samsung-gts7fewifi"
+deviceinfo_arch="aarch64"
+
+# Device related
+deviceinfo_chassis="tablet"
+deviceinfo_drm="true"
+
+# Bootloader related
+deviceinfo_generate_bootimg="true"
+deviceinfo_flash_pagesize="4096"
+deviceinfo_header_version="3"
+
+# Load addresses from the stock vendor_boot.img. Header version 3 keeps these
+# in vendor_boot, but they are retained for documentation and for tools that
+# still expect them.
+deviceinfo_flash_offset_base="0x00000000"
+deviceinfo_flash_offset_kernel="0x00008000"
+deviceinfo_flash_offset_ramdisk="0x02000000"
+deviceinfo_flash_offset_tags="0x01e00000"
+deviceinfo_flash_offset_dtb="0x01f00000"
+
+# Samsung devices are flashed through Download Mode (Odin/heimdall), not
+# fastboot. The fastboot names are kept so that boot-deploy can still locate
+# the partitions when an on-device flash is requested.
+deviceinfo_flash_method="heimdall-bootimg"
+deviceinfo_flash_heimdall_partition_kernel="BOOT"
+deviceinfo_flash_heimdall_partition_rootfs="USERDATA"
+deviceinfo_flash_heimdall_partition_vbmeta="VBMETA"
+deviceinfo_flash_heimdall_partition_vendor_boot="VENDOR_BOOT"
+deviceinfo_flash_heimdall_partition_dtbo="DTBO"
+deviceinfo_flash_fastboot_partition_kernel="boot"
+deviceinfo_flash_fastboot_partition_vendor_boot="vendor_boot"
+deviceinfo_flash_fastboot_partition_vbmeta="vbmeta"
+deviceinfo_flash_fastboot_partition_dtbo="dtbo"
+deviceinfo_flash_fastboot_partition_rootfs="userdata"
+
+# The recovery installer creates a nested msdos table inside userdata
+# (pmOS_boot + pmOS_root). This destroys the Android userdata partition.
+deviceinfo_partition_type="msdos"

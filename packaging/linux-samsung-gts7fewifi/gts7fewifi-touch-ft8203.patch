@@ -1,0 +1,77 @@
+Input: configure the in-tree FocalTech driver for FT8203
+
+Use drivers/input/touchscreen/focaltech_touch for the FT8203
+instead of a second vendor copy. Adds the focaltech,ft8203
+match, the 8203 chip values, and the firmware name.
+
+diff --git a/drivers/input/touchscreen/focaltech_touch/focaltech_common.h b/drivers/input/touchscreen/focaltech_touch/focaltech_common.h
+--- a/drivers/input/touchscreen/focaltech_touch/focaltech_common.h
++++ b/drivers/input/touchscreen/focaltech_touch/focaltech_common.h
+@@ -16,7 +16,7 @@
+ #ifndef __LINUX_FOCALTECH_COMMON_H__
+ #define __LINUX_FOCALTECH_COMMON_H__
+ 
+-#define FTS_CHIP_TYPE 0x3680008A
++#define FTS_CHIP_TYPE 0x82030821
+ #define FTS_AUTO_UPGRADE_EN 1
+ #define FTS_GET_MODULE_NUM 0
+ 
+@@ -39,7 +39,7 @@
+  * You should rename fw to "focaltech_ts_fw_tianma", and push it into
+  * etc/firmware or by customers
+  */
+-#define FTS_MODULE_NAME		""
++#define FTS_MODULE_NAME		"ft8203"
+ #define FTS_MODULE2_NAME	""
+ #define FTS_MODULE3_NAME	""
+ 
+@@ -49,7 +49,7 @@
+  * NOTE: if FTS_GET_MODULE_NUM > 1, it's the fw corresponding with FTS_VENDOR_ID
+  */
+ #define FTS_UPGRADE_FW_FILE \
+-	"include/firmware/FT3680_WXN_M146_V27_D01_20220706_app.i"
++	"include/firmware/fw_sample.i"
+ 
+ /*
+  * if FTS_GET_MODULE_NUM >= 2, fw corrsponding with FTS_VENDOR_ID2
+@@ -89,7 +89,7 @@
+ #define FTS_MAX_CHIP_IDS	8
+ 
+ #define FTS_CHIP_TYPE_MAPPING \
+-				{ { 0x8A, 0x56, 0x62, 0x56, 0x62, 0x56, 0xE2, 0x00, 0x00 } }
++				{ { 0x21, 0x82, 0x03, 0x82, 0x01, 0x82, 0xA1, 0x00, 0x00 } }
+ 
+ #define FILE_NAME_LENGTH			128
+ #define ENABLE					1
+diff --git a/drivers/input/touchscreen/focaltech_touch/focaltech_core.c b/drivers/input/touchscreen/focaltech_touch/focaltech_core.c
+--- a/drivers/input/touchscreen/focaltech_touch/focaltech_core.c
++++ b/drivers/input/touchscreen/focaltech_touch/focaltech_core.c
+@@ -1266,6 +1266,8 @@
+ 
+ static const struct spi_device_id fts_ts_id[] = {
+ 	{ FTS_DRIVER_NAME, 0 },
++	/* of_alias_from_compatible() turns focaltech,ft8203 into spi:ft8203. */
++	{ "ft8203", 0 },
+ 	{},
+ };
+ MODULE_DEVICE_TABLE(spi, fts_ts_id);
+@@ -1272,6 +1272,7 @@
+ 
+ static const struct of_device_id fts_dt_match[] = {
+ 	{ .compatible = "focaltech,fts_ts", },
++	{ .compatible = "focaltech,ft8203", },
+ 	{},
+ };
+ MODULE_DEVICE_TABLE(of, fts_dt_match);
+diff --git a/drivers/input/touchscreen/focaltech_touch/focaltech_flash.c b/drivers/input/touchscreen/focaltech_touch/focaltech_flash.c
+--- a/drivers/input/touchscreen/focaltech_touch/focaltech_flash.c
++++ b/drivers/input/touchscreen/focaltech_touch/focaltech_flash.c
+@@ -16,7 +16,7 @@
+ #include "focaltech_core.h"
+ #include "focaltech_flash.h"
+ 
+-#define FTS_FW_REQUEST_SUPPORT		0
++#define FTS_FW_REQUEST_SUPPORT		1
+ /* Example: focaltech_ts_fw_tianma.bin */
+ #define FTS_FW_NAME_PREX_WITH_REQUEST	"focaltech_ts_fw_"
+ #define FTS_READ_BOOT_ID_TIMEOUT	3
