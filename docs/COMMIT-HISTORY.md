@@ -82,3 +82,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 78. Android product | `gts7fewifixx` | stock dump / LineageOS tree |
 79. SoC | Qualcomm SM7325 (Snapdragon 778G 5G), "Yupik" | kernel DTS compatible `qcom,sm7325`, stock DTB |
 80. CPU | 4× Cortex-A78 + 4× Cortex-A55 | SM7325 platform |
+81. GPU | Adreno 642L | SM7325 platform |
