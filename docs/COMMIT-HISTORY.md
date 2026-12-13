@@ -87,3 +87,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 83. Panel/touch | Samsung `gts7fe-ft8203` panel; FocalTech FT8203 touch | `add-gts7fewifi-dts.patch`, stock dump firmware |
 84. Stylus | Wacom W9021 (S Pen) | DTS `wacom,w9021`, `gts7fewifi-w9021-pen.patch` |
 85. Audio | 2× Cirrus CS35L45 + SM5714 fuel gauge | DTS, kernel patches |
+86. RAM | 4 GB | device specification |
