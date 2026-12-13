@@ -196,3 +196,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 192. the documented path. Neither is bundled here.
 193. 7. **Installer rollback.** The wrapper restores `boot`/`vendor_boot` if the
 194. stock installer returns non-zero, but it cannot roll back a repartitioned
+195. `userdata`. The backup is for the boot chain, not user data.
