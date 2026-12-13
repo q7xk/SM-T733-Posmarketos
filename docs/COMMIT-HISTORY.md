@@ -162,3 +162,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 158. 6. Sideload / installer feasibility
 159. Path | Verdict |
 160. `pmbootstrap install --android-recovery-zip` | Works as designed: builds a TWRP ZIP with a chroot installer. It only flashes `boot.img` and repartitions `userdata`. |
+161. Stock ZIP on this device | **Insufficient**: no `vendor_boot.img` flash, so header v3 cannot boot. |
