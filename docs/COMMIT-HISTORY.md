@@ -155,3 +155,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 151. Generic ARM64 image | Rejected. Does not boot on this device and violates the requirement. |
 152. The mainline choice is a deliberate deviation from the original
 153. "downstream first" plan: a maintained mainline package with display, touch,
+154. audio, Wi-Fi and GPU work already exists, while the downstream path would
