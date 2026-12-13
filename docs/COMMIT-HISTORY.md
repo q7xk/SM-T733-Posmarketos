@@ -116,3 +116,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 112. └─ boot.img         header v3: kernel Image, cmdline, no initramfs
 113. └─ vendor_boot.img  header v3: initramfs (vendor_ramdisk) + DTB + cmdline
 114. └─ dtbo.img         board overlays (not modified by this port)
+115. └─ vbmeta.img       AVB metadata (must be disabled for custom boot)
