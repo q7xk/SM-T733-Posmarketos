@@ -133,3 +133,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 129. with Odin4 (primary) or heimdall (experimental). `pmbootstrap flasher`
 130. refuses header v3 with `heimdall-bootimg`; that is why this repo ships its
 131. own flashing scripts instead of relying on `pmbootstrap flasher`.
+132. 4. Partition map (verified sizes)
