@@ -54,3 +54,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 50. device. The wrapper refuses to run without a confirmation file.
 51. Sources and attribution
 52. This is a new port, not official postmarketOS support. It is based on the
+53. out-of-tree work of Daniel Ha (`DH0516`) and the mainline SM7325 community:
