@@ -26,3 +26,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 22. scripts/00-check-host.sh
 23. 2. Install a pinned pmbootstrap in build/venv
 24. scripts/10-setup-pmbootstrap.sh
+25. 3. Create build/pmaports with the three local packages
