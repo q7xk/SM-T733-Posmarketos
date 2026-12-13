@@ -178,3 +178,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 174. pmaports | `e29cf33e…075b` (2026-12-12) | pinned by script |
 175. The stock dump host migrated from GitLab to cgit; the original
 176. `/-/raw/<commit>/<path>` URLs in the upstream APKBUILD now return 404. This
+177. port uses the working `plain/<path>?id=<commit>` form and re-verified all
