@@ -136,3 +136,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 132. 4. Partition map (verified sizes)
 133. From `Bush-cat/android_device_samsung_gts7fewifi-twrp` `BoardConfig.mk` and
 134. `recovery.fstab`:
+135. Partition | Size (bytes) | Size | Role |
