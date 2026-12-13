@@ -94,3 +94,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 90. The exact panel model string is not asserted here beyond the compatible
 91. string used by the kernel (`samsung,gts7fe-ft8203`); the panel driver is a
 92. mainline addition in `gts7fewifi-panel-ft8203.patch`.
+93. 2. Is there an existing postmarketOS port?
