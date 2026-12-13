@@ -5,3 +5,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 1. postmarketOS for the Samsung Galaxy Tab S7 FE Wi-Fi (SM-T733)
 2. A reproducible, source-verified port of postmarketOS to `gts7fewifi`, with
 3. KDE Plasma Mobile as the primary UI and Phosh as an alternative.
+4. Work in progress — not ready for daily use.** Nothing here has been
