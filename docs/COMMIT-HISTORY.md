@@ -41,3 +41,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 37. `build/out/odin/samsung-gts7fewifi-odin.tar`.
 38. The one thing you must understand
 39. This device uses **Android GKI boot header v3**. The kernel is in `boot.img`,
+40. but the initramfs and the device tree are in `vendor_boot.img`. Flashing only
