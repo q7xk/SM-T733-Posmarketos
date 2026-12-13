@@ -83,14 +83,19 @@ def source_names(apkbuild: Path) -> list[str]:
 def check_order(apkbuild: Path, sums: list[tuple[str, str]]) -> None:
     """abuild pairs sources with checksums positionally, not by filename."""
     # Some APKBUILDs use shell variables in source filenames (e.g. the kernel
-    # tarball). abuild resolves those at build time; compare the literal ones.
-    sources = [n for n in source_names(apkbuild) if "$" not in n]
-    checksums = [n for _, n in sums if "$" not in n]
-    if sources != checksums:
+    # tarball). abuild resolves those at build time; skip those positions but
+    # still require the lists to have the same length and order elsewhere.
+    sources = source_names(apkbuild)
+    checksums = [name for _, name in sums]
+    problems = [
+        f"  {i}: source '{s}' != checksum '{c}'"
+        for i, (s, c) in enumerate(zip(sources, checksums))
+        if "$" not in s and s != c
+    ]
+    if len(sources) != len(checksums) or problems:
         raise SystemExit(
             f"{apkbuild}: source and sha512sums order differs\n"
-            f"  source:    {sources}\n"
-            f"  checksums: {checksums}"
+            + "\n".join(problems)
         )
 
 
