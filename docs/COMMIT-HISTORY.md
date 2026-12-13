@@ -45,3 +45,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 41. `boot.img` (what the stock postmarketOS recovery installer does) cannot boot.
 42. This port therefore:
 43. disables DPMS/suspend and handles the shared power/volume key with a
+44. backlight-only daemon (see [docs/10-panel-and-keys.md](docs/10-panel-and-keys.md)),
