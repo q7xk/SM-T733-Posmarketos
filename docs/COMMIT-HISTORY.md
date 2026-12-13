@@ -30,3 +30,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 26. scripts/20-prepare-pmaports.sh
 27. 4. Build rootfs + stock recovery ZIP (needs sudo for chroots)
 28. scripts/30-build.sh
+29. 5. Create a Download Mode tar (boot + vendor_boot only)
