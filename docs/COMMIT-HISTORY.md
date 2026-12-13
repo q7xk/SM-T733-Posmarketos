@@ -175,3 +175,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 171. Firmware dump | commit `165e766e…cd6f` | every file hash matches |
 172. ADSP/WPSS archive | commit `1ecfa9fe…94aa` | hash matches |
 173. pmbootstrap | `50ced16d…bbfd` (2026-12-02) | pinned by script |
+174. pmaports | `e29cf33e…075b` (2026-12-12) | pinned by script |
