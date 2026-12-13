@@ -122,3 +122,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 118. `boot.img` leaves the stock initramfs in place and cannot boot pmOS.
 119. 2. `boot-deploy` (the tool behind `postmarketos-mkinitfs`) supports header v3
 120. and writes `vendor_boot.img` next to `boot.img` in `/boot`. The pinned
+121. pmaports ships `boot-deploy` 0.25.0; its `create_bootimg()` header 3/4 path
