@@ -17,6 +17,31 @@ OUT="$ROOT/build/out"
 
 mkdir -p "$OUT"
 
+# pmbootstrap refuses every action (including 'config') until a config file
+# and a work directory exist. 'pmbootstrap init' is interactive, so create the
+# minimal config directly when it is missing. The work folder stays inside
+# build/ and is disposable.
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/pmbootstrap_v3.cfg"
+WORK="$ROOT/build/work"
+if [ ! -f "$CONFIG" ]; then
+	"$ROOT/build/venv/bin/python" - "$WORK" "$CONFIG" <<'PY'
+import sys
+from pathlib import Path
+import pmb.config
+from pmb.core import Config
+from pmb.config import save
+
+work, config = map(Path, sys.argv[1:3])
+work.mkdir(mode=0o700, parents=True, exist_ok=True)
+(work / "version").write_text(f"{pmb.config.work_version}\n")
+(work / "cache_git").mkdir(mode=0o700, parents=True, exist_ok=True)
+cfg = Config()
+cfg.work = work
+save(config, cfg)
+PY
+	echo "Created pmbootstrap config: $CONFIG"
+fi
+
 # Pin the non-interactive choices. Run 'pmbootstrap init' once instead if you
 # want to review/change the base image, timezone, locale, or SSH keys.
 "$PMB" --aports="$APORTS" config device "$DEVICE"
