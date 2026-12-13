@@ -53,3 +53,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 49. userdata**. There is no tested non-destructive dual-boot layout for this
 50. device. The wrapper refuses to run without a confirmation file.
 51. Sources and attribution
+52. This is a new port, not official postmarketOS support. It is based on the
