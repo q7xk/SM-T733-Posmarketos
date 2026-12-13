@@ -186,3 +186,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 182. 2. **Suspend/DPMS.** The wiki reports suspend reboots and that any
 183. `FBIOBLANK`/DPMS event kills the panel until reboot. This repo disables
 184. automatic blank/dim/suspend through `powerdevilrc` and handles screen off
+185. with backlight brightness 0. See [docs/10-panel-and-keys.md](10-panel-and-keys.md).
