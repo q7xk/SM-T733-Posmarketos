@@ -148,3 +148,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 144. The pmOS installer creates a nested **msdos** table inside `userdata`:
 145. `pmOS_boot` (ext2/ext4, 256 MiB) + `pmOS_root` (ext4, rest). This is the
 146. standard postmarketOS recovery-installer layout and it **destroys Android
+147. 5. Kernel choice
