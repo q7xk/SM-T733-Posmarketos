@@ -75,3 +75,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 71. This report records what was verified, how it was verified, and what remains
 72. unproven. It deliberately separates **host-verified facts** from **upstream
 73. claims** and **untested assumptions**.
+74. 1. Target hardware
