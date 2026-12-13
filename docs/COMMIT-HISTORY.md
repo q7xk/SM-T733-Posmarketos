@@ -63,3 +63,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 59. branch `lineage-22.1-gts7fewifi`
 60. TWRP device tree: <https://github.com/Bush-cat/android_device_samsung_gts7fewifi-twrp>
 61. See [docs/01-research.md](docs/01-research.md) for the evidence trail and
+62. [docs/09-verification-log.md](docs/09-verification-log.md) for what was
