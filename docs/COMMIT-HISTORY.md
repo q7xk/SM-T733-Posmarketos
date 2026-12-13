@@ -96,3 +96,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 92. mainline addition in `gts7fewifi-panel-ft8203.patch`.
 93. 2. Is there an existing postmarketOS port?
 94. There is **no** `device-samsung-gts7fewifi` or `linux-samsung-gts7fewifi` in
+95. the official pmaports tree at the pinned commit used by this repo. This is a
