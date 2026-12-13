@@ -44,3 +44,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 40. but the initramfs and the device tree are in `vendor_boot.img`. Flashing only
 41. `boot.img` (what the stock postmarketOS recovery installer does) cannot boot.
 42. This port therefore:
+43. disables DPMS/suspend and handles the shared power/volume key with a
