@@ -201,3 +201,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 197. package, which includes modem helpers. This is harmless on a Wi-Fi-only
 198. tablet but adds packages.
 199. 9. Phase 1 conclusion
+200. The port is **buildable and structurally sound**, but **not hardware-proven**.
