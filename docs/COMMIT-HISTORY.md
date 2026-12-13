@@ -154,3 +154,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 150. Mainline 7.2.2 (`sc7280-mainline/linux`, tag `v7.2.2-sc7280`) + 18 patches | Chosen. Real package exists; every patch applies cleanly; DTB compiles; full kernel build attempted. |
 151. Generic ARM64 image | Rejected. Does not boot on this device and violates the requirement. |
 152. The mainline choice is a deliberate deviation from the original
+153. "downstream first" plan: a maintained mainline package with display, touch,
