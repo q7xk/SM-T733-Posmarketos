@@ -123,3 +123,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 119. 2. `boot-deploy` (the tool behind `postmarketos-mkinitfs`) supports header v3
 120. and writes `vendor_boot.img` next to `boot.img` in `/boot`. The pinned
 121. pmaports ships `boot-deploy` 0.25.0; its `create_bootimg()` header 3/4 path
+122. was inspected and the 0.25.0 tarball SHA-512 matches the pmaports APKBUILD.
