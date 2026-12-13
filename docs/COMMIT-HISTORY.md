@@ -23,3 +23,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 19. `installer/twrp/` | Guarded TWRP sideload wrapper |
 20. `docs/` | Research, boot chain, build, install, recovery, compatibility, known issues |
 21. 1. Check the host (read-only)
+22. scripts/00-check-host.sh
