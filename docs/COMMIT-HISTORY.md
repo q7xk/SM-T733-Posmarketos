@@ -170,3 +170,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 166. Source | Pin | Verified |
 167. Kernel tarball | `v7.2.2-sc7280`, SHA-512 `17fde188…80769b` | downloaded, hash matches |
 168. 18 kernel patches | SHA-512 in `packaging/linux-…/APKBUILD` | all apply with `patch -p1` |
+169. Kernel config | SHA-512 `431f55bf…0902` | `olddefconfig` + `dtbs` succeeded |
