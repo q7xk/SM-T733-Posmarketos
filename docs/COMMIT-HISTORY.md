@@ -150,3 +150,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 146. standard postmarketOS recovery-installer layout and it **destroys Android
 147. 5. Kernel choice
 148. Candidate | Status |
+149. Downstream Samsung 5.4.254-qgki (`Bush-cat/android_kernel_samsung_sm7325`, branch `lineage-22.1-gts7fewifi`) | Real, verified tree. Requires Samsung's GKI module set, vendor_boot packing and a large out-of-tree patch stack. Not packaged here. |
