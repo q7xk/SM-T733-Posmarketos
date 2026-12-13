@@ -47,3 +47,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 43. disables DPMS/suspend and handles the shared power/volume key with a
 44. backlight-only daemon (see [docs/10-panel-and-keys.md](docs/10-panel-and-keys.md)),
 45. builds both images with `boot-deploy` (header v3 is supported there),
+46. flashes both in the guarded TWRP ZIP,
