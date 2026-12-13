@@ -192,3 +192,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 188. 4. **SDE shutdown panic.** Reported possible on shutdown; not addressed.
 189. 5. **AVB/vbmeta.** Custom boot requires a disabled/patched vbmeta. TWRP
 190. installations usually already have this; a stock device does not.
+191. 6. **Download Mode tools.** Heimdall support for SM7325 is unproven; Odin4 is
