@@ -143,3 +143,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 139. `dtbo` | 25,165,824 | 24 MiB | board overlays |
 140. `recovery` | 101,584,896 | ~96.9 MiB | TWRP |
 141. `super` | 8,325,693,440 | ~7.75 GiB | dynamic system/vendor/product/odm |
+142. `userdata` | remainder | — | Android data; proposed pmOS rootfs |
