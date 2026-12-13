@@ -128,3 +128,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 124. `gts7fewifi-builtin-dtb.patch` (`pmos_dtb.o`). The `vendor_boot.img` DTB is
 125. the **stock Samsung DTB** (`sboot-vendor-boot.dtb`), used by the bootloader
 126. and by the kernel's `pmos_reserve_from_bl()` reserved-memory handoff. This
+127. is intentional, not a packaging mistake.
