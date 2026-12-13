@@ -164,3 +164,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 160. `pmbootstrap install --android-recovery-zip` | Works as designed: builds a TWRP ZIP with a chroot installer. It only flashes `boot.img` and repartitions `userdata`. |
 161. Stock ZIP on this device | **Insufficient**: no `vendor_boot.img` flash, so header v3 cannot boot. |
 162. Guarded TWRP ZIP (`scripts/50-patch-recovery-zip.sh`) | Implemented. Adds model check, confirmation file, backups, `vendor_boot` flash and rollback. **Untested on hardware.** |
+163. Odin tar (`scripts/40-make-odin-tar.sh`) | Implemented. Contains `boot.img` + `vendor_boot.img` only. **Untested on hardware.** |
