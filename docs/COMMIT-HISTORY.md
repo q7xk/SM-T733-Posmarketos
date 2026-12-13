@@ -58,3 +58,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 54. Port packages: <https://gitlab.nura.eco/DH0516/pmaports> branch
 55. `add-samsung-gts7fewifi-mainline`
 56. Kernel: <https://github.com/sc7280-mainline/linux> tag `v7.2.2-sc7280`
+57. Wiki notes: <https://wiki.nura.eco/wiki/Samsung_Galaxy_Tab_S7_FE_Wi-Fi_(samsung-gts7fewifi)>
