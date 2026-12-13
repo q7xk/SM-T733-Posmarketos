@@ -40,3 +40,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 36. `build/out/pmos-samsung-gts7fewifi-twrp.zip` and
 37. `build/out/odin/samsung-gts7fewifi-odin.tar`.
 38. The one thing you must understand
+39. This device uses **Android GKI boot header v3**. The kernel is in `boot.img`,
