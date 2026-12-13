@@ -185,3 +185,4 @@ Bu dosya, projedeki gerçek belgelerden alınmış tek satırlık notları içer
 181. Bluetooth, audio, suspend and the installer are unverified.
 182. 2. **Suspend/DPMS.** The wiki reports suspend reboots and that any
 183. `FBIOBLANK`/DPMS event kills the panel until reboot. This repo disables
+184. automatic blank/dim/suspend through `powerdevilrc` and handles screen off
